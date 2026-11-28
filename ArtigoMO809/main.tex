@@ -10,6 +10,7 @@
 \usepackage{amsmath}
 \usepackage{graphicx}
 \usepackage{subcaption}
+\usepackage{amssymb}
 %\usepackage[latin1]{inputenc}  
 
      
@@ -29,10 +30,6 @@
 \begin{document} 
 
 \maketitle
-
-\begin{resumo}
-Este trabalho estuda o uso de aprendizado federado para detecção de anomalias em dados de sensores OBD-II automotivos. Ele usa um autocodificador para treinar os dados normais. O desempenho do modelo é comparado entre um treinamento local do cliente, um treinamento centralizado e o FedAvg sob distribuição balanceada de dados (IID), enquanto o FedAvg e o FedProx são avaliados em um cenário não-IID. O ambiente experimental tem seis clientes, nos quais cinco são nós simulados e um é um nó de borda físico executado em um Raspberry Pi 5. A capacidade de detecção de anomalias e os custos computacionais e de comunicação no dispositivo embarcado são comparados para demonstrar como diferentes volumes locais afetam o tempo de treinamento e a estabilidade da inferência. Um classificador supervisionado centralizado também está incluído como referência. Os resultados fornecem diretrizes sobre as \textit{trade-offs} entre detecção de anomalias, sensibilidade do limite operacional e viabilidade de execução em tempo real na computação de ponta automotiva.
-\end{resumo}
 
 \begin{abstract}
 This work studies the use of federated learning for anomaly detection in automotive OBD-II sensor data. It uses an autoencoder to train the normal data. The model performance is compared between a client local training, a centralized training, and FedAvg under balanced data distribution (IID), while FedAvg and FedProx are evaluated under a non-IID scenario. The experimental environment has six clients, in which five are simulated nodes and one is physical edge node running on a Raspberry Pi 5. The anomaly detection capability, computational and communication costs on the embedded device are compared to demonstrate how different local volumes affect training time and inference stability. A centralized supervised classifier is also included as a reference. The results provide guidelines on the \textit{trade-offs} between anomaly detection, operational threshold sensitivity, and real-time execution feasibility in automotive edge computing.
@@ -92,6 +89,12 @@ This work investigates the use an autoencoder structure for unsupervised anomaly
 \label{subsec:Obd2}
 %Aqui só falar uma breve introdução de quais sensores são medidos com OBD-II, como é o protocolo e estudos de ML que usam ele. 2 - 3 parágrafos
 % Dá pra citar esse no OBD-II https://www.mdpi.com/1424-8220/25/13/4057 (inclua nas referencias) além dos outros 
+Ajude a corrigir os erros e melhorar The On-Board Diagnostics II (OBD-II) protocol is a standard that specifies the diagnostic requirements, message formatting and connectors specifications for diagnostic tools to access vehicle data across different manufacturers. It uses Data Link Connector (DCL) to show real-time data from engine and chassis sensors, including engine rotational speed (RPM), vehicle speed, intake manifold pressure, coolant temperature, mass air flow (MAF), throttle position, and short/long-term fuel trims.
+
+Predefined threshold rules can trigger the Diagnostic Trouble Codes (DTCs) when a sensor reading falls outside the operational tolerance. However, this alert happens only after the physical degradation has occurred. Machine Learning techniques ~\cite{michailidis2025review} can be used to learn the correlations between the signals to improve the predictive maintenance and early anomaly detection ~\cite{braun2025which}. 
+
+Despite advances in machine learning models, anomaly detection in automotive OBD-II data streams remains challenging due to the noisy and nonlinear nature of the data. Furthermore, sensor readings are influenced by ambient conditions, engine operating temperature, and dynamic driving patterns. Vehicle hardware also varies across manufacturers and models. In addition, physical faults are not deterministic, making them difficult to reproduce intentionally for the generation of labeled datasets.
+% 
 
 % =========================================================================
 % SUGESTÃO PARA: 2.1 Automotive OBD-II Anomaly Detection (2-3 parágrafos)
@@ -104,7 +107,37 @@ This work investigates the use an autoencoder structure for unsupervised anomaly
 
 \subsection{Unsupervised Learning and Autoencoders}
 \label{subsec:Autoencoder}
+
+
 %Falar da principal vantagem de usar unsupervised - quando é difícil prever as labels, por exemplo. Explicar brevemente os tipos (clustering, redução da dimensionalidade e as técnicas de encoder-decoder - aqui falar do autoencoder) - 3 a 4 parágrafos. - Citar esse https://link.springer.com/chapter/10.1007/978-3-540-28650-9_5 além dos outros  - Aqui tem informações uteis (não precisa citar) https://en.wikipedia.org/wiki/On-board_diagnostics 
+
+Unsupervised learning can be used in these cases which the labeled data is hard to be collected ~\cite{ghahramani2004unsupervised}. Neural network architectures are used on this context to try to reconstruct the input data so the data behavior can be learned. Unlike supervised learning, these techniques do not require class labels as targets during the training.  Instead, they aim to identify patterns and structures in the input data. In this context, neural networks can be trained to reconstruct their input samples, learning representations that capture the characteristics of the data.
+
+
+Autoencoders are a neural network structure commonly used for for unsupervised representation learning~\cite{goodfellow2016deep}. They consist of two components: an encoder and a decoder. An undercomplete autoencoder uses an encoder network $f_\theta: \mathbb{R}^D \rightarrow \mathbb{R}^d$ that compresses the high-dimensional input vector $x$ into a lower-dimensional latent representation $z = f_\theta(x)$, and a decoder network $g_\phi: \mathbb{R}^d \rightarrow \mathbb{R}^D$ that reconstructs an approximation of the original input $\hat{x} = g_\phi(z) = g_\phi(f_\theta(x))$.  Notice that the latent representation have fewer dimensions than the input, so the network can learn a compact representation of the patterns and relationships present in the training data.
+
+The network parameters are optimized by minimizing the Mean Squared Error (MSE) reconstruction loss between the original inputs and their  reconstructions:
+ \begin{equation}
+\mathcal{L}{MSE}(x,\hat{x}) =
+\frac{1}{D}\sum{j=1}^{D}(x_j-\hat{x}_j)^2
+\end{equation}
+Where (D) is the number of input features, and $(x_j)$ and $(\hat{x}_j)$ represent the original and reconstructed values of feature (j), respectively. 
+
+In this work, the anomaly detection is performed using an undercomplete autoencoder trained on normal operating data, so the model learns to represent and reconstruct patterns associated with normal conditions~\cite{sakurada2014anomaly}. 
+
+When an anomalous sample $x'$ containing component deviations or sensor faults is presented on inference, the final value from the encoder/decoder cannot accurately reconstruct the unknown patterns. 
+
+The reconstruction error is defined as:
+\begin{equation*}
+	s(x') = \frac{1}{D}\sum_{j=1}^{D}
+	(x'_j-\hat{x}'_j)^2
+\end{equation*}
+
+Where $(\hat{x}')$ is the reconstruction produced by the autoencoder. Higher scores indicate higher deviations between the observed and reconstructed sensor values and suggest anomalous behavior. A predefined threshold can be applied to classify samples as normal or anomalous~\cite{hanselmann2020canet}.
+
+ 
+% For anomaly detection, the autoencoder is trained strictly on normal operating data, allowing it to learn the low-dimensional manifold and correlations that characterize nominal vehicle states~\cite{sakurada2014anomaly}. When an anomalous sample $x'$ containing component deviations or sensor faults is presented during inference, the constrained latent bottleneck cannot accurately reconstruct the unseen patterns. The resulting reconstruction error $\|x' - \hat{x}'\|^2$ is significantly elevated compared to nominal records, serving as a continuous anomaly score that can be thresholded to trigger diagnostic warnings~\cite{hanselmann2020canet}.
+
 
 % =========================================================================
 % SUGESTÃO PARA: 2.2 Unsupervised Learning and Autoencoders (3-4 parágrafos)
@@ -122,6 +155,26 @@ This work investigates the use an autoencoder structure for unsupervised anomaly
 
 \subsection{Federated Learning}
 \label{subsec:FederatedLearning}
+
+Federated Learning (FL) is a distributed machine learning technique that uses multiple decentralized clients to collaboratively optimize and train a shared global model without sharing their training data ~\cite{mcmahan2017communication}. Flower ~\cite{beutel2020flower} is a friendly federated learning framework in which the central server coordinates the client participation, the communication rounds, and aggregates the model parameters.
+
+The most common aggregation method is the Federated Averaging (FedAvg) algorithm~\cite{mcmahan2017communication}. In this algorithm, it is used the weighted average of local empirical losses as described by the following equation.
+\begin{align}
+	\min_{w \in \mathbb{R}^P} f(w) &= \sum_{k=1}^K \frac{n_k}{n} F_k(w), \quad \text{where} \quad F_k(w) = \frac{1}{n_k} \sum_{i=1}^{n_k} \ell(w; x_i)
+	\end{align}
+Where $n_k$ is the number of local training samples at client $k$, $n = \sum_k n_k$ is the total number of samples across all clients, and $\ell(w; x_i)$ is the local loss.
+
+ In each communication round $t$, the central server sends the current global parameters $w^t$ to the participating clients. Each client $k$ performs $E$ epochs of local training, updating its local model to $w_k^{t+1}$. The server then collects the local parameter updates and computes the aggregated global model:
+\begin{align}
+	w^{t+1} &= \sum_{k=1}^K \frac{n_k}{n} w_k^{t+1}
+\end{align}
+
+When the data distribution between the clients are Independent and Identically Distributed (IID), the FedAvg usually converges successfully. However, when the data is heterogeneous, for instance when the clients have different amount of data or when the data are much different between the clients (non-IID data)~\cite{kairouz2021advances,sousa2023entropy}, the local client updates may drift toward individual local minima rather than the global optimum (\textit{client drift}). To mitigate this divergence, the Federated Proximal (FedProx) algorithm~\cite{li2020federated} introduces a proximal regularization term to each client's local optimization objective:
+\begin{align}
+	\min_{w} h_k(w; w^t) &= F_k(w) + \frac{\mu}{2} \|w - w^t\|^2
+	\end{align}
+where $\mu \ge 0$ is a proximal penalty parameter. The quadratic term penalizes large deviations between the local model parameters $w$ and the global parameters $w^t$ shared by the server in that round, stabilizing convergence under heterogeneous local sample volumes~\cite{barbosa2025practical,oliveira2025data}. 
+
 %Falar brevemente da estrutura cliente-servidor e das principais técnicas de agregação (com mais foco nas que são usadas.). Apresente as fórmulas usnado align, mas não precisa aprofundar muito. - 3 a 4 parágrafos com as fórmulas. Falar brevemente sobre IID e non IID. 
 
 % =========================================================================
@@ -176,6 +229,7 @@ For the Federated Learning experiments, the data was partioned to cover the  Ind
 	\centering
 	\caption{IID Data distribution.}
 	\label{tab:IID-distribution}
+	\tiny
 	\resizebox{\columnwidth}{!}{%
 \begin{tabular}{|c|c|c|c|}
 	\hline
@@ -194,6 +248,7 @@ The non-IID scenario was designed to introduce differences in the amount of loca
 
 \begin{table}[h!]
 	\centering
+	\tiny
 	\caption{Non-IID Data distribution.}
 	\label{tab:non-IID-Distribution}
 	\resizebox{\columnwidth}{!}{%
@@ -249,7 +304,7 @@ The federated learning architecture was implemented using the Flower framework~\
 
 \begin{figure*}[t]
 	\centering
-	\includegraphics[width=0.75\linewidth]{figures/federated_architecture.png}
+	\includegraphics[width=0.5\linewidth]{figures/federated_architecture.png}
 	\caption{Federated learning system architecture: Flower server orchestration with global validation and checkpointing across decentralized client nodes.}
 	\label{fig:ArquiteturaGeral}
 \end{figure*}
@@ -281,11 +336,12 @@ It was also included an edge device into federated training. In these experiment
 Table~\ref{tab:experimental_scenarios} summarizes the experimental configurations and their respective objectives.
 
 
-	\begin{table}[h!]
+\begin{table}[h!]
 		\centering
+		\tiny
 		\caption{Experimental scenarios and evaluation objectives.}
 		\label{tab:experimental_scenarios}
-		\begin{tabularx}{\columnwidth}{|c|>{\hsize=0.9\hsize\raggedright\arraybackslash}X|>{\hsize=0.9\hsize\raggedright\arraybackslash}X|>{\hsize=1.2\hsize\raggedright\arraybackslash}X|}
+		\begin{tabularx}{\columnwidth}{|c|>{\hsize=0.5\hsize\raggedright\arraybackslash}X|>{\hsize=0.5\hsize\raggedright\arraybackslash}X|>{\hsize=1\hsize\raggedright\arraybackslash}X|}
 			\toprule
 			\textbf{Scenario}             & \textbf{Training methods}                       & \textbf{Client configuration}                                                                             & \textbf{Purpose}                                                                                \\ \midrule
 			IID                           & Centralized, Local, FedAvg                      & Six simulated clients                                                                                     & Compare centralized, local, and federated learning under approximately balanced data distributions.         \\ \midrule
@@ -354,6 +410,7 @@ The detection performance was first evaluated using the P-95 threshold, calibrat
 
 \begin{table*}[h!]
 	\centering
+	\tiny
 	\caption{Anomaly detection performance using P-95  and $p \ge 0.5$ for the supervised reference.}
 	\label{tab:results_p95}
 	\begin{tabular}{llccccc}
@@ -379,6 +436,7 @@ Table~\ref{tab:results_p99} presents the results obtained using the P-99 thresho
 
 \begin{table*}[t]
 	\centering
+	\tiny
 	\caption{Anomaly detection performance using the P-99 threshold.}
 	\label{tab:results_p99}
 	\begin{tabular}{llccccc}
@@ -405,6 +463,7 @@ Table~\ref{tab:results_threshold_independent} summarizes the threshold-independe
 
 \begin{table}[t]
 	\centering
+	\tiny
 	\caption{Threshold-independent anomaly detection performance (mean $\pm$ standard deviation across seeds 7, 21, and 42).}
 	\label{tab:results_threshold_independent}
 	\begin{tabular}{llcc}
@@ -469,6 +528,7 @@ To assess the practical feasibility of executing federated anomaly detection on 
 Table~\ref{tab:raspberry_volume_detection} reports the anomaly detection performance evaluated on the held-out test cohort of each edge client at the conservative P-99 decision threshold.
 
 \begin{table*}[t]
+	\tiny
 	\centering
 	\caption{Anomaly detection performance evaluated on the physical Raspberry Pi 5 edge client across local data volumes (P-99 threshold).}
 	\label{tab:raspberry_volume_detection}
@@ -495,6 +555,7 @@ Table~\ref{tab:raspberry_computational} summarizes the local training computatio
 
 \begin{table*}[t]
 	\centering
+	\tiny
 	\caption{Computational and communication performance benchmarked on the physical Raspberry Pi 5 edge client across local data volumes.}
 	\label{tab:raspberry_computational}
 	\small
