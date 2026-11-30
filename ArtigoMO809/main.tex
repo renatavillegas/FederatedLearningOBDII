@@ -382,29 +382,32 @@ The throughput is calculated as the number of local training samples processed t
 
 \subsection{Six simulated clients}
 
-This subsection presents the anomaly detection results obtained with six simulated clients under approximately balanced (IID) and quantity-skew data distributions. The centralized, local, and federated approaches are compared in terms of their detection performance. For the quantity-skew scenario, FedProx is additionally evaluated against FedAvg.
+This subsection presents the anomaly detection results obtained with six simulated clients under approximately balanced (IID) and non-IID data distributions. The centralized, local, and federated approaches are compared in terms of their detection performance. For the quantity-skew scenario, FedProx is additionally evaluated against FedAvg. The supervised model performance is also presented as a reference. 
 
-Figure~\ref{fig:umap_latent} presents UMAP projections of the latent representations learned by the FedAvg autoencoder for normal and anomalous test samples. The visualizations provide a qualitative analysis of how the unsupervised autoencoder structures the representations and separates nominal from anomalous vehicle states.
+Table~\ref{tab:results_p99} presents the results obtained using the P-99 threshold. The values are reported as mean and standard deviation across experimental runs on seeds 7, 21, and 42.
 
-\begin{figure*}[h!]
+\begin{table*}[h!]
 	\centering
-	\begin{subfigure}[b]{0.48\textwidth}
-		\centering
-		\includegraphics[width=\linewidth]{figures/fedavg_umap_errors_p95.png}
-		\caption{Continuous reconstruction error and P-95 threshold}
-		\label{fig:umap_errors}
-	\end{subfigure}
-	\hfill
-	\begin{subfigure}[b]{0.48\textwidth}
-		\centering
-		\includegraphics[width=\linewidth]{figures/fedavg_umap_p95_decision.png}
-		\caption{Operational decision outcomes (P-95 threshold)}
-		\label{fig:umap_decision}
-	\end{subfigure}
-	\caption{UMAP projections of the FedAvg autoencoder latent representations for normal and anomalous test samples on IID scenario: (a) reconstruction error gradient (Top 5\% MSE) with the calibrated P-95 decision threshold; (b) spatial confusion matrix outcomes (TP, FP, TN, FN).}
-	\label{fig:umap_latent}
-\end{figure*}
+	\tiny
+	\caption{Anomaly detection performance using the P-99 threshold.}
+	\label{tab:results_p99}
+	\begin{tabular}{llccccc}
+		\toprule
+		\textbf{Scenario} & \textbf{Method} & \textbf{Accuracy} & \textbf{Precision} & \textbf{Recall} & \textbf{F1-score} & \textbf{FPR} \\
+		\midrule
+		IID & Centralized & $57.86 \pm 1.04$ & $95.63 \pm 0.41$ & $16.51 \pm 2.17$ & $28.05 \pm 3.19$ & $0.79 \pm 0.12$ \\
+		IID & FedAvg & $56.41 \pm 0.37$ & $94.61 \pm 1.00$ & $13.62 \pm 0.81$ & $23.72 \pm 1.25$ & $0.81 \pm 0.16$ \\
+		IID & Local & $51.94 \pm 0.56$ & $79.66 \pm 3.05$ & $4.91 \pm 1.23$ & $9.07 \pm 2.11$ & $1.02 \pm 0.11$ \\
+		\midrule
+		Quantity-skew & Centralized & $57.68 \pm 0.95$ & $95.77 \pm 0.32$ & $16.08 \pm 1.99$ & $27.45 \pm 2.90$ & $0.71 \pm 0.11$ \\
+		Quantity-skew & FedAvg & $55.88 \pm 0.95$ & $92.94 \pm 3.12$ & $12.71 \pm 1.56$ & $22.33 \pm 2.51$ & $0.95 \pm 0.34$ \\
+		Quantity-skew & FedProx ($\mu=0.1$) & $56.52 \pm 0.66$ & $93.86 \pm 1.37$ & $13.96 \pm 1.52$ & $24.24 \pm 2.27$ & $0.92 \pm 0.29$ \\
+		Quantity-skew & Local & $50.76 \pm 0.42$ & $55.52 \pm 1.44$ & $4.35 \pm 0.87$ & $7.92 \pm 1.48$ & $2.83 \pm 0.03$ \\
+		\bottomrule
+	\end{tabular}
+\end{table*}
 
+It is possible to see the effect of this strict threshold. 
 
 The detection performance was first evaluated using the P-95 threshold, calibrated from the reconstruction errors of normal real-vehicle validation samples. Table~\ref{tab:results_p95} shows the threshold-dependent metrics for the centralized, local, and federated approaches under both data distributions. The values are reported as mean and standard deviation across experimental runs on seeds 7, 21, and 42.
 
@@ -432,28 +435,28 @@ The detection performance was first evaluated using the P-95 threshold, calibrat
 	\end{tabular}
 \end{table*}
 
-Table~\ref{tab:results_p99} presents the results obtained using the P-99 threshold. This more conservative threshold allows the effect of a stricter anomaly decision criterion on the detection metrics to be examined.  The values are reported as mean and standard deviation across experimental runs on seeds 7, 21, and 42
+Figure~\ref{fig:umap_latent} presents the UMAP projections of the latent representations learned by the FedAvg autoencoder for normal and anomalous test samples. In this visualization, it is possible to notice that the model could identify the regions The visualizations provide a qualitative analysis of how the unsupervised autoencoder structures the representations and separates nominal from anomalous vehicle states.
 
-\begin{table*}[t]
+\begin{figure*}[h!]
 	\centering
-	\tiny
-	\caption{Anomaly detection performance using the P-99 threshold.}
-	\label{tab:results_p99}
-	\begin{tabular}{llccccc}
-		\toprule
-		\textbf{Scenario} & \textbf{Method} & \textbf{Accuracy} & \textbf{Precision} & \textbf{Recall} & \textbf{F1-score} & \textbf{FPR} \\
-		\midrule
-		IID & Centralized & $57.86 \pm 1.04$ & $95.63 \pm 0.41$ & $16.51 \pm 2.17$ & $28.05 \pm 3.19$ & $0.79 \pm 0.12$ \\
-		IID & FedAvg & $56.41 \pm 0.37$ & $94.61 \pm 1.00$ & $13.62 \pm 0.81$ & $23.72 \pm 1.25$ & $0.81 \pm 0.16$ \\
-		IID & Local & $51.94 \pm 0.56$ & $79.66 \pm 3.05$ & $4.91 \pm 1.23$ & $9.07 \pm 2.11$ & $1.02 \pm 0.11$ \\
-		\midrule
-		Quantity-skew & Centralized & $57.68 \pm 0.95$ & $95.77 \pm 0.32$ & $16.08 \pm 1.99$ & $27.45 \pm 2.90$ & $0.71 \pm 0.11$ \\
-		Quantity-skew & FedAvg & $55.88 \pm 0.95$ & $92.94 \pm 3.12$ & $12.71 \pm 1.56$ & $22.33 \pm 2.51$ & $0.95 \pm 0.34$ \\
-		Quantity-skew & FedProx ($\mu=0.1$) & $56.52 \pm 0.66$ & $93.86 \pm 1.37$ & $13.96 \pm 1.52$ & $24.24 \pm 2.27$ & $0.92 \pm 0.29$ \\
-		Quantity-skew & Local & $50.76 \pm 0.42$ & $55.52 \pm 1.44$ & $4.35 \pm 0.87$ & $7.92 \pm 1.48$ & $2.83 \pm 0.03$ \\
-		\bottomrule
-	\end{tabular}
-\end{table*}
+	\begin{subfigure}[b]{0.48\textwidth}
+		\centering
+		\includegraphics[width=\linewidth]{figures/fedavg_umap_errors_p95.png}
+		\caption{Continuous reconstruction error and P-95 threshold}
+		\label{fig:umap_errors}
+	\end{subfigure}
+	\hfill
+	\begin{subfigure}[b]{0.48\textwidth}
+		\centering
+		\includegraphics[width=\linewidth]{figures/fedavg_umap_p95_decision.png}
+		\caption{Operational decision outcomes (P-95 threshold)}
+		\label{fig:umap_decision}
+	\end{subfigure}
+	\caption{UMAP projections of the FedAvg autoencoder latent representations for normal and anomalous test samples on IID scenario: (a) reconstruction error gradient (Top 5\% MSE) with the calibrated P-95 decision threshold; (b) spatial confusion matrix outcomes (TP, FP, TN, FN).}
+	\label{fig:umap_latent}
+\end{figure*}
+
+
 
 \textbf{Threshold-Independent Performance}
 
@@ -519,6 +522,8 @@ Finally, anomaly detection performance was examined at the individual client lev
 	\caption{Per-client anomaly detection performance under the quantity-skew scenario: (a) Operating point metrics (Recall and FPR at the calibrated P-99 threshold); (b) Threshold-independent ranking metrics (PR-AUC and ROC-AUC) comparing Centralized, FedAvg, FedProx ($\mu=0.1$), and Local models across the six client cohorts.}
 	\label{fig:per_client_performance}
 \end{figure*}
+
+In the balanced IID configuration, FedAvg~\cite{mcmahan2017communication} achieves an Average Precision (AP) of $0.728 \pm 0.004$ and an ROC-AUC of $0.645 \pm 0.004$, closely matching the centralized baseline ($0.729 \pm 0.004$ AP and $0.653 \pm 0.007$ ROC-AUC). This indicates that raw OBD-II telemetry centralization is not strictly required to train unsupervised autoencoder anomaly detectors across vehicles. Collaborative parameter aggregation retains detection capacity while preserving raw sensor data locally on client nodes. Furthermore, FedAvg substantially outperforms the isolated local training baseline ($0.679 \pm 0.008$ AP), confirming the regularizing benefit of cross-client model aggregation.
 
 
 \subsection{Raspberry Pi Edge Performance and Communication Cost}
