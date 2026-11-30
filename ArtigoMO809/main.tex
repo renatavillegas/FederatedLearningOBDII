@@ -111,7 +111,7 @@ Despite advances in machine learning models, anomaly detection in automotive OBD
 
 %Falar da principal vantagem de usar unsupervised - quando é difícil prever as labels, por exemplo. Explicar brevemente os tipos (clustering, redução da dimensionalidade e as técnicas de encoder-decoder - aqui falar do autoencoder) - 3 a 4 parágrafos. - Citar esse https://link.springer.com/chapter/10.1007/978-3-540-28650-9_5 além dos outros  - Aqui tem informações uteis (não precisa citar) https://en.wikipedia.org/wiki/On-board_diagnostics 
 
-Unsupervised learning can be used in these cases which the labeled data is hard to be collected ~\cite{ghahramani2004unsupervised}. Neural network architectures are used on this context to try to reconstruct the input data so the data behavior can be learned. Unlike supervised learning, these techniques do not require class labels as targets during the training.  Instead, they aim to identify patterns and structures in the input data. In this context, neural networks can be trained to reconstruct their input samples, learning representations that capture the characteristics of the data.
+Unsupervised learning can be used in these cases which the labeled data is hard to be collected ~\cite{ghahramani2004unsupervised}. Neural network architectures are used in this context to try to reconstruct the input data so the data behavior can be learned. Unlike supervised learning, these techniques do not require class labels as targets during the training.  Instead, they aim to identify patterns and structures in the input data. In this context, neural networks can be trained to reconstruct their input samples, learning representations that capture the characteristics of the data.
 
 
 Autoencoders are a neural network structure commonly used for for unsupervised representation learning~\cite{goodfellow2016deep}. They consist of two components: an encoder and a decoder. An undercomplete autoencoder uses an encoder network $f_\theta: \mathbb{R}^D \rightarrow \mathbb{R}^d$ that compresses the high-dimensional input vector $x$ into a lower-dimensional latent representation $z = f_\theta(x)$, and a decoder network $g_\phi: \mathbb{R}^d \rightarrow \mathbb{R}^D$ that reconstructs an approximation of the original input $\hat{x} = g_\phi(z) = g_\phi(f_\theta(x))$.  Notice that the latent representation have fewer dimensions than the input, so the network can learn a compact representation of the patterns and relationships present in the training data.
@@ -382,14 +382,14 @@ The throughput is calculated as the number of local training samples processed t
 
 \subsection{Six simulated clients}
 
-This subsection presents the anomaly detection results obtained with six simulated clients under approximately balanced (IID) and non-IID data distributions. The centralized, local, and federated approaches are compared in terms of their detection performance. For the quantity-skew scenario, FedProx is additionally evaluated against FedAvg. The supervised model performance is also presented as a reference. 
+This subsection presents the anomaly detection results obtained with six simulated clients under approximately balanced (IID) and non-IID data distributions. The centralized, local, and federated approaches are compared in terms of their detection performance. For the non-IID scenario, FedProx is also compared to FedAvg. The supervised model performance is also presented as a reference. 
 
-Table~\ref{tab:results_p99} presents the anomaly detection performance obtained using the strict P-99 decision threshold. All metrics are reported as percentages (mean $\pm$ standard deviation across seeds 7, 21, and 42). For each experimental seed, the metric is computed as the unweighted macro-average across the six held-out client test cohorts.
+Table~\ref{tab:results_p99} presents the anomaly detection performance obtained using the P-99 decision threshold. All metrics are reported as percentages (mean $\pm$ standard deviation across seeds 7, 21, and 42). The metric are computed as the average across the six clients.
 
 \begin{table*}[h!]
 	\centering
 	\tiny
-	\caption{Anomaly detection performance using the P-99 threshold (mean $\pm$ standard deviation across seeds 7, 21, and 42).}
+	\caption{Anomaly detection performance using the P-99 threshold.}
 	\label{tab:results_p99}
 	\begin{tabular}{llccccc}
 		\toprule
@@ -407,18 +407,18 @@ Table~\ref{tab:results_p99} presents the anomaly detection performance obtained 
 	\end{tabular}
 \end{table*}
 
-It is possible to observe the operational effect of this strict threshold. Under the balanced IID scenario, the centralized model achieves the highest precision ($95.63 \pm 0.41\%$) and recall ($16.51 \pm 2.17\%$), alongside the lowest false-positive rate ($0.79 \pm 0.12\%$). FedAvg exhibits competitive performance, maintaining high precision ($94.61 \pm 1.00\%$) and a similarly low FPR ($0.81 \pm 0.16\%$), substantially outperforming isolated local models ($79.66 \pm 3.05\%$ precision and $1.02 \pm 0.11\%$ FPR). 
+It is possible to notice the operational effect of this strict threshold. On the IID scenario, the centralized model has the highest precision ($95.63 \pm 0.41\%$) and recall ($16.51 \pm 2.17\%$), alongside the lowest false-positive rate ($0.79 \pm 0.12\%$). FedAvg shows a similar performance, as it has a high precision ($94.61 \pm 1.00\%$) and a similarly low FPR ($0.81 \pm 0.16\%$). The FedAvg has outperformed the local models ($79.66 \pm 3.05\%$ precision and $1.02 \pm 0.11\%$ FPR), as expected. 
 
-Across all unsupervised methods, however, the recall is notably low, ranging between $4.35\%$ and $16.51\%$. This low recall is a direct consequence of the ultra-conservative P-99 threshold calibration ($\text{threshold} = 21.25$), which requires reconstruction errors to be exceptionally large before an anomaly alarm is triggered. In automotive telemetry, many real-world anomalies correspond to incipient or subtle sensor deviations (such as slight fuel trim imbalances or minor thermal drifts) rather than catastrophic sensor dropouts. Consequently, placing the decision boundary at the 99th percentile of nominal errors guarantees minimal false alarms ($FPR < 1\%$), but inevitably leaves moderate and subtle anomalies unflagged. Despite this conservative constraint, collaborative federated training nearly triples the anomaly recall compared to isolated local clients ($13.62\%$ for FedAvg vs. $4.91\%$ for Local), demonstrating that cross-vehicle aggregation improves sensitivity to severe faults without inflating false alarms.
+However, the recall is notably low in all methods, ranging between $4.35\%$ and $16.51\%$. This low recall is a consequence of the P-99 threshold calibration ($\text{threshold} = 21.25$), because the reconstruction errors need to be very high before it can be considered an anomaly. Consequently, the P-99 threshold had minimal false alarms, but it does not detect moderate faults. Despite this, the federated learning nearly triples the anomaly recall compared to isolated local clients ($13.62\%$ for FedAvg vs. $4.91\%$ for Local), demonstrating that the aggregation improves sensitivity to severe faults.
 
-Under the quantity-skew non-IID distribution, data volume heterogeneity induces noticeable gradient divergence across clients. FedAvg precision drops to $92.94 \pm 3.12\%$ and its FPR increases to $0.95 \pm 0.34\%$. The application of FedProx ($\mu=0.1$) mitigates this client drift, recovering precision to $93.86 \pm 1.37\%$, increasing the F1-score to $24.24 \pm 2.27\%$, and reducing the FPR to $0.92 \pm 0.29\%$. In contrast, isolated local training degrades severely under quantity skew, with precision dropping to $55.52 \pm 1.44\%$, recall collapsing to $4.35 \pm 0.87\%$, and FPR climbing to $2.83 \pm 0.03\%$, confirming the regularizing advantage of collaborative federated updates. 
+On non-IID distribution, the data volume heterogeneity induces noticeable gradient divergence across clients. The FedAvg precision drops to $92.94 \pm 3.12\%$ and its FPR increases to $0.95 \pm 0.34\%$. The application of FedProx ($\mu=0.1$) improved the metrics, recovering precision to $93.86 \pm 1.37\%$, increasing the F1-score to $24.24 \pm 2.27\%$, and reducing the FPR to $0.92 \pm 0.29\%$. In contrast, isolated local training degrades severely under non-IID, confirming the advantage of using collaborative federated updates. 
 
-With these results, the performance was also evaluated using the P-95 threshold, calibrated from the reconstruction errors of normal real-vehicle validation samples. Table~\ref{tab:results_p95} shows the threshold-dependent metrics for the centralized, local, and federated approaches under both data distributions, with metrics expressed in percentages (mean $\pm$ standard deviation across seeds 7, 21, and 42).
+With these results, the performance was also evaluated using the P-95 threshold. Table~\ref{tab:results_p95} shows the threshold-dependent metrics for the centralized, local, and federated methods under IID and non-IID data distribution.
 
 \begin{table*}[h!]
 	\centering
 	\tiny
-	\caption{Anomaly detection performance using P-95 threshold (and $p \ge 0.5$ for the supervised reference). Values reported in percentages as mean $\pm$ standard deviation across seeds 7, 21, and 42.}
+	\caption{Anomaly detection performance using P-95 threshold.}
 	\label{tab:results_p95}
 	\begin{tabular}{llccccc}
 		\toprule
@@ -439,13 +439,13 @@ With these results, the performance was also evaluated using the P-95 threshold,
 	\end{tabular}
 \end{table*}
 
-To evaluate a more sensitive operating point, detection performance was also assessed using the P-95 decision threshold, calibrated at the 95th percentile of normal real-vehicle validation errors (Table~\ref{tab:results_p95}). Relaxing the threshold from P-99 to P-95 substantially improves anomaly recall across all models: recall increases from $16.51\%$ to $35.58\%$ for Centralized, from $13.62\%$ to $32.49\%$ for IID FedAvg, and from $12.71\%$ to $37.79\%$ for quantity-skew FedAvg. By lowering the cutoff ($\text{threshold} \approx 6.23$), the detector successfully captures a broader spectrum of moderate and intermediate sensor deviations that were previously missed under P-99.
+On P-95 experiments, the recall increased on across all models. By lowering the cutoff ($\text{threshold} \approx 6.23$), the model  captures a broader spectrum of moderate and intermediate sensor deviations that were previously missed under P-99.
 
-However, this increased recall comes at the expense of elevated false-positive rates. In the IID scenario, FedAvg maintains an acceptable FPR of $2.77 \pm 0.29\%$ with a precision of $92.14 \pm 0.49\%$ and an F1-score of $47.99 \pm 1.64\%$, closely matching centralized training ($3.37\%$ FPR and $51.19\%$ F1-score) and vastly exceeding isolated local training ($4.57\%$ FPR and $30.68\%$ F1-score). In the quantity-skew scenario, the sensitivity increase triggers a severe surge in false positives for decentralized models, with FedAvg reaching an FPR of $19.77 \pm 1.35\%$ and FedProx reaching $18.18 \pm 1.75\%$. Centralized training is markedly more resilient ($7.86\%$ FPR and $54.88\%$ F1-score), highlighting that centralized batch optimization handles cross-vehicle variance more smoothly than federated averaging when operating at sensitive decision thresholds.
+However, P-95 had higher false-positive rates. In the IID scenario, FedAvg is FPR $2.77 \pm 0.29\%$ with a precision of $92.14 \pm 0.49\%$ and an F1-score of $47.99 \pm 1.64\%$, similar to centralized training ($3.37\%$ FPR and $51.19\%$ F1-score) and outperforming the local training ($4.57\%$ FPR and $30.68\%$ F1-score). In the non-IID scenario, the false positives also increased for decentralized models, with FedAvg reaching an FPR of $19.77 \pm 1.35\%$ and FedProx reaching $18.18 \pm 1.75\%$. In this case, the centralized training had better false positive rate and F1-score ($7.86\%$ FPR and $54.88\%$ F1-score).
 
-The supervised MLP reference model underscores the fundamental trade-off of unsupervised normal-only learning. With access to explicit ground-truth anomaly labels during training, the supervised classifier achieves an accuracy of $95.91\%$, precision of $94.48\%$, recall of $97.53\%$, and an F1-score of $95.98\%$, while maintaining an FPR of $5.70\%$. This demonstrates that the low recall observed in the autoencoders is not caused by an inherent inseparability of the sensor features, but represents the structural cost of unsupervised training, where the decision boundary must be defined solely as an energy contour enclosing nominal vehicle records.
+The supervised classifier had an accuracy of $95.91\%$, precision of $94.48\%$, recall of $97.53\%$, and an F1-score of $95.98\%$, while maintaining an FPR of $5.70\%$. This is expected as the supervised model has the label indication during the trainint. Moreover, it demonstrates that the low recall observed in the autoencoders is not caused by an inherent inseparability of the sensor features, but represents the structural cost of unsupervised training, where the decision boundary must be defined solely as an energy contour enclosing nominal vehicle records. Other unsupervised models can be tested on future researches to improve the performance. 
 
-Figure~\ref{fig:umap_latent} presents UMAP projections of the autoencoder latent representations evaluated on test cohorts at the P-95 threshold, providing visual interpretability of how nominal and anomalous vehicle states are structured in the 8-dimensional latent space.
+The UMAP projection of the autoencoder latent representation was also computed as demostrated on Figure~\ref{fig:umap_latent}. This UMAP was evaluated on test session at the P-95 threshold. 
 
 \begin{figure*}[h!]
 	\centering
@@ -476,47 +476,54 @@ Figure~\ref{fig:umap_latent} presents UMAP projections of the autoencoder latent
 		\caption{Operational decisions at P-95 (Non-IID FedProx)}
 		\label{fig:umap_decision_non_iid}
 	\end{subfigure}
-	\caption{UMAP projections of the autoencoder latent representations for normal and anomalous test samples: (a, b) Balanced IID FedAvg; (c, d) Quantity-skew Non-IID FedProx ($\mu=0.1$).}
+	\caption{MAP projections of the autoencoder latent representations at the P-95 threshold. Panels (a) and (b) show the IID FedAvg configuration, while panels (c) and (d) show the quantity-skew FedProx configuration (($\mu=0.1$))}
 	\label{fig:umap_latent}
 \end{figure*}
 
-For the balanced IID FedAvg model (Figures~\ref{fig:umap_latent}a and~\ref{fig:umap_latent}b), anomalous samples concentrate predominantly along the peripheral boundaries of the latent manifold, while nominal vehicle states form cohesive central clusters corresponding to distinct operating regimes (e.g., cruising speeds vs. high RPM/thermal loads). The decision map confirms that the autoencoder accurately reconstructs nominal records with a low false-positive rate ($1.5\%$). However, the presence of False Negatives (FN, dark charcoal points) scattered across the interior regions illustrates why unsupervised recall remains bounded: anomalies whose sensor deviations align partially with nominal operating modes produce reconstruction errors below the threshold and remain undetected without explicit supervisory guidance.
+On the U-MAP it is possible to see how the normal and anomalous vehicle states are structured in the 8-dimensional latent space.
+For the balanced IID FedAvg model (Figures~\ref{fig:umap_latent}a and~\ref{fig:umap_latent}b), anomalous samples concentrate predominantly along the peripheral boundaries, as expected. It is also possible to notice two central clusters which corresponds to distinct operating regimes (e.g., cruising speeds vs. high RPM/thermal loads). The decision map confirms that the autoencoder can reconstruct nominal records with a low false-positive rate ($1.5\%$). However, the presence of False Negatives spread on the map highlights the unsupervised model limitation: anomalies whose sensor deviations align partially with nominal operating modes produce reconstruction errors below the threshold and remain undetected.
 
-In the quantity-skew non-IID scenario (Figures~\ref{fig:umap_latent}c and~\ref{fig:umap_latent}d for FedProx), the latent manifold geometry is visibly altered because data-rich clients dominate the parameter updates, pulling global weights toward their specific operating profiles. In FedProx ($\mu=0.1$), the proximal regularization term constrains this parameter drift, preserving a more cohesive latent geometry. In both non-IID maps, the secondary cluster on the right corresponds to the held-out vehicle \textit{live9} (Client 2). Because this vehicle's nominal sensor baselines differ from the pooled training distribution, its normal samples generate elevated reconstruction errors that exceed the P-95 threshold, appearing as a dense cluster of False Positives (FP, orange points). This visual evidence directly explains the $19.77\%$ FPR observed in Table~\ref{tab:results_p95} and substantiates why conservative P-99 calibration is essential in safety-critical vehicle fleets to avoid operator alert fatigue.
+In the non-IID scenario (Figures~\ref{fig:umap_latent}c and~\ref{fig:umap_latent}d for FedProx), the latent manifold geometry is visibly altered because clients with more samples dominate the parameter updates, pulling global weights toward their specific operating profiles. 
+>> confirme essa informação
+In both non-IID maps, the secondary cluster on the right corresponds to client2.
 
-\textbf{Threshold-Independent Ranking Performance.}
-In addition to threshold-dependent operating points, the models were evaluated using threshold-independent ranking metrics: Average Precision (AP, equivalent to PR-AUC) and ROC-AUC. Table~\ref{tab:results_threshold_independent} summarizes these results across all methods and distributions.
+ Because this vehicle's nominal sensor baselines differ from the other training distribution, the reconstruction errors exceeds the P-95 threshold, appearing as a dense cluster of False Positives. This  explains the $19.77\%$ FPR observed in Table~\ref{tab:results_p95} and shows the trade-off of choosing higher or lower thresholds. 
+ 
+Average Precision (AP, equivalent to PR-AUC) and ROC-AUC were also calculated. Table~\ref{tab:results_threshold_independent} summarizes these results across all methods and distributions.
 
 \begin{table}[t]
 	\centering
 	\tiny
-	\caption{Threshold-independent anomaly detection performance (mean $\pm$ standard deviation across seeds 7, 21, and 42).}
+	\caption{AP and ROC-AUC anomaly detection performance.}
 	\label{tab:results_threshold_independent}
-	\begin{tabular}{llcc}
-		\toprule
-		\textbf{Scenario} & \textbf{Method} & \textbf{AP (PR-AUC)} & \textbf{ROC-AUC} \\
-		\midrule
-		\multicolumn{4}{l}{\textit{Supervised Reference Benchmark:}} \\
-		IID & Supervised MLP & 0.987 & 0.989 \\
-		\midrule
-		\multicolumn{4}{l}{\textit{Unsupervised Autoencoders (Normal-only):}} \\
-		IID & Centralized & $0.729 \pm 0.004$ & $0.653 \pm 0.007$ \\
-		IID & FedAvg & $0.728 \pm 0.004$ & $0.645 \pm 0.004$ \\
-		IID & Local & $0.679 \pm 0.008$ & $0.601 \pm 0.009$ \\
-		\midrule
-		Quantity-skew & Centralized & $0.712 \pm 0.010$ & $0.624 \pm 0.015$ \\
-		Quantity-skew & FedAvg & $0.682 \pm 0.015$ & $0.576 \pm 0.010$ \\
-		Quantity-skew & FedProx ($\mu=0.1$) & $0.689 \pm 0.004$ & $0.585 \pm 0.007$ \\
-		Quantity-skew & Local & $0.586 \pm 0.004$ & $0.532 \pm 0.009$ \\
-		\bottomrule
+\begin{tabular}{|l|l|c|c|l@{}}
+	\cmidrule(r){1-4}
+	\textbf{Scenario} & \textbf{Method}     & \textbf{Average Precision (AP)} & \textbf{ROC-AUC}  &  \\ \cmidrule(r){1-4}
+	IID               & Supervised MLP      & 0.987                & 0.989             &  \\ \cmidrule(r){1-4}
+	IID               & Centralized         & $0.729 \pm 0.004$    & $0.653 \pm 0.007$ &  \\ \cmidrule(r){1-4}
+	IID               & FedAvg              & $0.728 \pm 0.004$    & $0.645 \pm 0.004$ &  \\ \cmidrule(r){1-4}
+	IID               & Local               & $0.679 \pm 0.008$    & $0.601 \pm 0.009$ &  \\ \cmidrule(r){1-4}
+	Quantity-skew     & Centralized         & $0.712 \pm 0.010$    & $0.624 \pm 0.015$ &  \\ \cmidrule(r){1-4}
+	Quantity-skew     & FedAvg              & $0.682 \pm 0.015$    & $0.576 \pm 0.010$ &  \\ \cmidrule(r){1-4}
+	Quantity-skew     & FedProx ($\mu=0.1$) & $0.689 \pm 0.004$    & $0.585 \pm 0.007$ &  \\ \cmidrule(r){1-4}
+	Quantity-skew     & Local               & $0.586 \pm 0.004$    & $0.532 \pm 0.009$ &  \\ \cmidrule(r){1-4}
 	\end{tabular}
 \end{table}
 
-In the balanced IID configuration, FedAvg achieves an AP of $0.728 \pm 0.004$ and an ROC-AUC of $0.645 \pm 0.004$, matching the centralized baseline ($0.729 \pm 0.004$ AP and $0.653 \pm 0.007$ ROC-AUC) within less than $0.001$ AP. This demonstrates that raw telemetry centralization is not required for robust anomaly ranking. Furthermore, FedAvg substantially outperforms isolated local models ($0.679 \pm 0.008$ AP), confirming the regularizing benefit of cross-client model aggregation. As expected, all unsupervised models remain below the supervised MLP upper bound ($0.987$ AP and $0.989$ ROC-AUC).
+>> Eu revisaria a metodologia do MLP antes de submeter:
+- O early stopping do MLP está documentado?
+- O MLP foi executado com três seeds?
+- Os valores apresentados são média ou uma execução?
+- O threshold 0.5 foi escolhido previamente?
+- A comparação é realizada sobre exatamente o mesmo test cohort?
+- O modelo foi treinado e avaliado de forma consistente com o protocolo vehicle-level holdout? 
 
-Under quantity-skew non-IID distribution, centralized training retains higher ranking performance ($0.712 \pm 0.010$ AP) than decentralized approaches, confirming that centralized optimization handles cross-vehicle variance more effectively. Comparing the federated methods, FedProx achieves an AP of $0.689 \pm 0.004$ and an ROC-AUC of $0.585 \pm 0.007$, showing modest improvements over FedAvg ($0.682 \pm 0.015$ AP and $0.576 \pm 0.010$ ROC-AUC). While FedProx does not produce massive gains in raw ranking metrics, its primary practical contribution lies in optimization stability: it reduces the across-seed standard deviation of AP from $0.015$ to $0.004$ (a $73\%$ variance reduction), preventing the severe client drift that destabilizes FedAvg under quantity skew. 
 
-Figure~\ref{fig:global_curves} presents the global ROC and Precision--Recall curves evaluated across all decision thresholds under the client-holdout protocol. These curves provide a comprehensive evaluation across different operating points, directly reflecting the macro-averaged ranking metrics reported in Table~\ref{tab:results_threshold_independent}.
+In the IID configuration, FedAvg had similar perfomance compared to centralized baseline. FedAvg also outperforms isolated local models ($0.679 \pm 0.008$ AP). As expected, all unsupervised models remain below the supervised model.
+
+On the non-IID distribution, centralized training had higher performance compared to the federated approaches, as the centralized optimization does not need to carry the unbalanced data distribution. By comparing the federated methods, it is possible to see that FedProx had a modest improvement over FedAvg. In this case, FedProx does not produce expressive gains in raw ranking metrics, but the 
+
+Figure~\ref{fig:global_curves} presents the global ROC and Precision-Recall curves evaluated across all decision thresholds. in this case, it is possible to see that the federated learning approaches are more approximated to the centralized performance and outperforms the local approach, as expected.
 
 \begin{figure*}[t]
 	\centering
@@ -525,7 +532,24 @@ Figure~\ref{fig:global_curves} presents the global ROC and Precision--Recall cur
 	\label{fig:global_curves}
 \end{figure*}
 
-Finally, anomaly detection performance was examined at the individual client level to investigate the impact of local data volume heterogeneity. Figure~\ref{fig:per_client_performance} presents both the threshold-dependent operating point metrics (Recall and FPR at P-99) and the threshold-independent ranking metrics (PR-AUC and ROC-AUC) for each of the six clients under the quantity-skew scenario.
+>> 
+A Figura 3 apresenta curvas globalmente agregadas, mas a legenda indica:
+“macro-averaged over the six held-out client test cohorts across seeds 7, 21, and 42.”
+
+Isso é uma informação importante, mas o termo global pode gerar ambiguidade.
+
+Se as curvas são macro-averaged por cliente, elas não representam necessariamente uma curva calculada a partir de todos os registros concatenados.
+
+Você precisa explicar o procedimento.
+
+Existem diferenças entre:
+- Concatenar todos os scores e rótulos e calcular uma curva global.
+- Calcular curvas por cliente e fazer uma média.
+- Calcular curvas por seed e depois fazer uma média.
+- Fazer uma média de curvas interpoladas em uma grade de FPR ou recall.
+
+
+The anomaly detection performance was examined at the client level to investigate the impact of local data volume heterogeneity. Figure~\ref{fig:per_client_performance} presents the performance at P-99 and the PR-AUC and ROC-AUC metrics for each of the six clients on the non-IID scenario.
 
 \begin{figure*}[t]
 	\centering
@@ -542,77 +566,312 @@ Finally, anomaly detection performance was examined at the individual client lev
 		\caption{Ranking performance (PR-AUC and ROC-AUC)}
 		\label{fig:per_client_auc}
 	\end{subfigure}
-	\caption{Per-client anomaly detection performance under the quantity-skew scenario: (a) Operating point metrics (Recall and FPR at the calibrated P-99 threshold); (b) Threshold-independent ranking metrics (PR-AUC and ROC-AUC) comparing Centralized, FedAvg, FedProx ($\mu=0.1$), and Local models across the six client cohorts.}
+	\caption{Non-IID Per-client anomaly detection p: (a) Operating point metrics (Recall and FPR at P-99); (b) PR-AUC and ROC-AUC on Centralized, FedAvg, FedProx ($\mu=0.1$), and Local models across the six client splits.}
 	\label{fig:per_client_performance}
 \end{figure*}
 
-At the individual client level (Figure~\ref{fig:per_client_performance}), the regularizing power of federated learning is particularly evident on data-constrained partitions. In Client 2 (which holds only 253 training samples and includes held-out vehicle \textit{live9}), isolated local training suffers from severe underfitting, achieving an AP of only $0.522$. In contrast, both FedAvg ($0.621$ AP) and FedProx ($0.622$ AP) prevent this performance collapse by transferring knowledge from data-rich clients (such as Clients 5 and 6). At the conservative P-99 threshold, all federated clients maintain an FPR below $2\%$, while local training incurs erratic false-positive rates across clients.
+ Figure~\ref{fig:per_client_performance} shows the advantage of federated learning data-constrained partitions. In Client 2, which holds 253 training samples and includes a vehicle with different sensor data, the isolated local training underfits. In contrast, both FedAvg and FedProx performance was not fully impacted because the other clients could transfer the learning.
 
+>> separe em duas subsections:
+\subsection{Raspberry Pi Detection Results}
+
+\subsection{Raspberry Pi Computational Performance} 
 
 \subsection{Raspberry Pi Edge Performance and Communication Cost}
 
-To assess the practical feasibility of executing federated anomaly detection on automotive embedded hardware across diverse local data volumes, the Raspberry Pi 5 (Quad-core ARM Cortex-A76 @ 2.4~GHz, 8~GB RAM) was deployed as a physical edge node for Client 2 (Low volume: 253 training samples), Client 4 (Medium volume: 612 samples), and Client 6 (High volume: 993 samples) under the quantity-skew distribution. In each communication round, the client downloads the global model weights and uploads its locally trained update. Given the autoencoder architecture (7,409 float32 parameters), the raw model update payload is strictly $29.64$~KB ($29,636$~bytes), resulting in a bidirectional communication exchange of $59.27$~KB per round and an accumulated network footprint of $11.85$~MB across the 200 communication rounds.
+The Raspberry Pi 5 was deployed as a physical edge node for Client 2 (253 training samples), Client 4 (612 samples), and Client 6 (993 samples) under the non-IID distribution to evaluate the feasibility of executing federated anomaly detection on automotive embedded hardware across diverse local data volumes. In each communication round, the client downloads the global model weights and uploads its locally trained update. Given the autoencoder architecture (7,409 float32 parameters), the raw model update payload is $29.64$~KB ($29,636$~bytes), resulting in a bidirectional communication exchange of $59.27$~KB per round and in total, $11.85$~MB on the 200 communication rounds.
 
-Table~\ref{tab:raspberry_volume_detection} reports the anomaly detection performance evaluated on the held-out test cohort of each edge client at the conservative P-99 decision threshold.
+Table~\ref{tab:raspberry_volume_detection} reports the anomaly detection performance evaluated on each edge client at the P-99 decision threshold.
 
 \begin{table*}[t]
 	\tiny
 	\centering
-	\caption{Anomaly detection performance evaluated on the physical Raspberry Pi 5 edge client across local data volumes (P-99 threshold).}
+	\caption{Anomaly detection performance per-client evaluated with P-99 threshold.}
 	\label{tab:raspberry_volume_detection}
-	\begin{tabular}{llccccccc}
-		\toprule
-		\textbf{Volume Tier} & \textbf{Method} & \textbf{Test Samples} & \textbf{Accuracy} & \textbf{Precision} & \textbf{Recall} & \textbf{F1-score} & \textbf{PR-AUC} & \textbf{ROC-AUC} \\
-		\midrule
-		\multirow{2}{*}{Low (\textit{client\_2})}
-		& FedAvg              & 240 & 0.571 & 0.947 & 0.150 & 0.259 & 0.621 & 0.408 \\
-		& FedProx ($\mu=0.1$) & 240 & 0.567 & 0.944 & 0.142 & 0.246 & 0.622 & 0.418 \\
-		\midrule
-		\multirow{2}{*}{Medium (\textit{client\_4})}
-		& FedAvg              & 318 & 0.579 & 0.931 & 0.170 & 0.287 & 0.673 & 0.539 \\
-		& FedProx ($\mu=0.1$) & 318 & 0.560 & 0.952 & 0.126 & 0.222 & 0.648 & 0.495 \\
-		\midrule
-		\multirow{2}{*}{High (\textit{client\_6})}
-		& FedAvg              & 702 & 0.557 & 0.935 & 0.123 & 0.217 & 0.673 & 0.602 \\
-		& FedProx ($\mu=0.1$) & 702 & 0.558 & 0.936 & 0.125 & 0.221 & 0.692 & 0.628 \\
-		\bottomrule
-	\end{tabular}
+\begin{tabular}{@{}llccccccc@{}}
+	\toprule
+	\textbf{Raspberry client}  & \textbf{Method}     & \textbf{Test Samples} & \textbf{Accuracy} & \textbf{Precision} & \textbf{Recall} & \textbf{F1-score} & \textbf{PR-AUC} & \textbf{ROC-AUC} \\ \midrule
+	\multirow{2}{*}{client\_2} & FedAvg              & 240                   & 0.571             & 0.947              & 0.150           & 0.259             & 0.621           & 0.408            \\
+	& FedProx ($\mu=0.1$) & 240                   & 0.567             & 0.944              & 0.142           & 0.246             & 0.622           & 0.418            \\ \midrule
+	\multirow{2}{*}{client\_4} & FedAvg              & 318                   & 0.579             & 0.931              & 0.170           & 0.287             & 0.673           & 0.539            \\
+	& FedProx ($\mu=0.1$) & 318                   & 0.560             & 0.952              & 0.126           & 0.222             & 0.648           & 0.495            \\ \midrule
+	\multirow{2}{*}{client\_6} & FedAvg              & 702                   & 0.557             & 0.935              & 0.123           & 0.217             & 0.673           & 0.602            \\
+	& FedProx ($\mu=0.1$) & 702                   & 0.558             & 0.936              & 0.125           & 0.221             & 0.692           & 0.628            \\ \bottomrule
+\end{tabular}
 \end{table*}
 
 Table~\ref{tab:raspberry_computational} summarizes the local training computation time, inference latency, throughput, and communication volume benchmarked on the physical edge device.
 
-\begin{table*}[t]
+\begin{table*}[]
 	\centering
-	\tiny
-	\caption{Computational and communication performance benchmarked on the physical Raspberry Pi 5 edge client across local data volumes.}
+	\caption{Computational and communication performance on the physical Raspberry Pi 5 edge client.}
 	\label{tab:raspberry_computational}
 	\small
-	\begin{tabular}{llccccccc}
-		\toprule
-		\textbf{Volume Tier} & \textbf{Method} & \textbf{Train Samples} & \textbf{Train / Round (s)} & \textbf{Time / Epoch (s)} & \textbf{Latency (ms)} & \textbf{Throughput (samples/s)} & \textbf{Payload / Rnd (KB)} & \textbf{Total Comm. (MB)} \\
-		\midrule
-		\multirow{2}{*}{Low (\textit{client\_2})}
-		& FedAvg              & 253 & 0.314 & 0.063 & $0.425 \pm 0.007$ & $2297.5 \pm 39.1$ & 59.27 & 11.85 \\
-		& FedProx ($\mu=0.1$) & 253 & 0.358 & 0.072 & $0.426 \pm 0.008$ & $2292.7 \pm 41.8$ & 59.27 & 11.85 \\
-		\midrule
-		\multirow{2}{*}{Medium (\textit{client\_4})}
-		& FedAvg              & 612 & 0.443 & 0.089 & $0.425 \pm 0.007$ & $2296.1 \pm 40.2$ & 59.27 & 11.85 \\
-		& FedProx ($\mu=0.1$) & 612 & 0.523 & 0.105 & $0.425 \pm 0.007$ & $2296.4 \pm 38.9$ & 59.27 & 11.85 \\
-		\midrule
-		\multirow{2}{*}{High (\textit{client\_6})}
-		& FedAvg              & 993 & 0.555 & 0.111 & $0.426 \pm 0.008$ & $2294.4 \pm 41.5$ & 59.27 & 11.85 \\
-		& FedProx ($\mu=0.1$) & 993 & 0.688 & 0.138 & $0.426 \pm 0.008$ & $2292.3 \pm 42.1$ & 59.27 & 11.85 \\
-		\bottomrule
-	\end{tabular}
+	\resizebox{\textwidth}{!}{%
+		\begin{tabular}{@{}llccccccc@{}}
+			\toprule
+			\textbf{Raspberry client}        & \textbf{Method}                                                & \textbf{Train Samples} & \textbf{Train / Round (s)} & \textbf{Time / Epoch (s)} & \textbf{Latency (ms)} & \textbf{\begin{tabular}[c]{@{}c@{}}Throughput \\ (samples/s)\end{tabular}} & \textbf{Payload / Rnd (KB)} & \textbf{Total Comm. (MB)} \\ \midrule
+			\multirow{2}{*}{client\_2}  & FedAvg                                                         & 253                    & 0.314                      & 0.063                     & $0.425 \pm 0.007$     & $2297.5 \pm 39.1$                                                          & 59.27                       & 11.85                     \\
+			& \begin{tabular}[c]{@{}l@{}}FedProx \\ ($\mu=0.1$)\end{tabular} & 253                    & 0.358                      & 0.072                     & $0.426 \pm 0.008$     & $2292.7 \pm 41.8$                                                          & 59.27                       & 11.85                     \\ \midrule
+			\multirow{2}{*}{client\_4}  & FedAvg                                                         & 612                    & 0.443                      & 0.089                     & $0.425 \pm 0.007$     & $2296.1 \pm 40.2$                                                          & 59.27                       & 11.85                     \\
+			& \begin{tabular}[c]{@{}l@{}}FedProx \\ ($\mu=0.1$)\end{tabular} & 612                    & 0.523                      & 0.105                     & $0.425 \pm 0.007$     & $2296.4 \pm 38.9$                                                          & 59.27                       & 11.85                     \\ \midrule
+			\multirow{2}{*}{client\_6} & FedAvg                                                         & 993                    & 0.555                      & 0.111                     & $0.426 \pm 0.008$     & $2294.4 \pm 41.5$                                                          & 59.27                       & 11.85                     \\
+		& \begin{tabular}[c]{@{}l@{}}FedProx \\ ($\mu=0.1$)\end{tabular} & 993                    & 0.688                      & 0.138                     & $0.426 \pm 0.008$     & $2292.3 \pm 42.1$                                                          & 59.27                       & 11.85                     \\ \bottomrule
+	\end{tabular}%
+}
 \end{table*}
 
-The physical deployment on the Raspberry Pi 5~\cite{barbosa2025practical,beutel2020flower} confirms the real-time operational feasibility of the proposed autoencoder in vehicular edge computing. As reported in Table~\ref{tab:raspberry_computational}, the per-sample inference latency is strictly invariant across client models at $0.425 \pm 0.007$~ms, delivering a sustained processing throughput exceeding $2,290$~samples/s. In an automotive environment where OBD-II parameter logging typically operates at acquisition rates between 1 and 10~Hz, scoring an incoming 105-sensor vector requires less than $0.5\%$ of a single CPU core's available duty cycle, leaving ample headroom for auxiliary telemetry and control tasks.
+These results confirms the real-time operational feasibility of the proposed autoencoder in an edge device ~\cite{barbosa2025practical,beutel2020flower}. 
+Considering that the OBD-II sensores usually log at rates between 1 and 10Hz, the throughput of  $2,290$~samples/s consumes low CPU, leaving space for other telemetry and control tasks. 
 
-Local training time per communication round scales linearly with the onboard data volume: Low volume (\textit{client\_2}, 253 samples) requires $0.314$~s for FedAvg and $0.358$~s for FedProx; Medium volume (\textit{client\_4}, 612 samples) takes $0.443$~s and $0.523$~s; and High volume (\textit{client\_6}, 993 samples) requires $0.555$~s and $0.688$~s. The proximal regularization in FedProx incurs a modest computational overhead ($\approx 14-24\%$) due to the Euclidean penalty term, but remains well under one second per round. In terms of network footprint, the compact autoencoder topology (7,409 parameters) requires exchanging strictly $29.64$~KB down and $29.64$~KB up ($59.27$~KB total per round), accumulating only $11.85$~MB across all 200 communication rounds. This represents a reduction of several orders of magnitude compared to continuous centralized streaming of high-frequency raw sensor telemetry~\cite{braun2025which}, validating the communication and computational viability of federated anomaly detection on embedded automotive hardware.
+Local training time per communication round scales linearly with the onboard data volume: For lower volumes, for example \textit{client\_2}, the system requires $0.314$~s for FedAvg and $0.358$~s for FedProx; \textit{client\_4} took $0.443$~s and $0.523$~s; and the \textit{client\_6} required $0.555$~s and $0.688$~s. FedProx had a little computational overhead due to the Euclidean penalty term, but remains under one second per round. In terms of network footprint, the autoencoder topology (7,409 parameters) requires exchanging $29.64$~KB down and $29.64$~KB up, leading to $59.27$~KB in total per round. All communication rounds took $11.85$~MB. Compared to continuous centralized streaming of high-frequency raw sensor telemetry~\cite{braun2025which}, this result shows that the communication and computational costs are viable on an embedded automotive hardware.
 
 \section{Conclusion}
 \label{sec:Conclusion}
 
+This work investigated federated learning for anomaly detection in automotive OBD-II sensor data using an autoencoder. The experiments compared centralized, local, and federated training under IID and non-IID data distributions, and evaluated the participation of a physical Raspberry Pi 5 as a federated client. Detection performance was computed using threshold-dependent and threshold-independent metrics, while computational performance and estimated model communication payload were examined on the physical edge device.
+
+The results showed that federated training did not consistently match centralized performance under the evaluated configurations. The differences observed between the IID and quantity-skew scenarios highlight the challenges associated with training models across heterogeneous client partitions. FedProx exhibited modest improvements over FedAvg in several metrics under the non-IID configuration, although the experiments do not directly establish the underlying causes of these differences. The results also emphasize the influence of decision thresholds on anomaly detection performance, particularly the trade-off between recall and false-positive rates.
+
+The Raspberry Pi experiments demonstrated the execution of local federated training on a physical edge device under different local data-volume conditions. The computational measurements characterized the cost of local model updates and inference on the evaluated hardware. The estimated model communication payload also provided an indication of the data exchange associated with the model parameters, although it does not represent the complete network overhead.
+
+The evaluation is limited by the characteristics of the dataset, particularly the use of synthetic anomalous samples and the association between data sources and anomaly labels. Consequently, the results do not establish the effectiveness of the evaluated models in detecting real-world vehicle faults. Moreover, the quantity-skew configuration involves differences in both local data volumes and vehicle composition, preventing the effects of data quantity from being isolated.
+
+Future work will investigate anomaly detection using datasets containing real vehicle fault observations, explore alternative model architectures and federated optimization strategies, and further evaluate federated training on physical edge devices under more representative operational conditions. These investigations may contribute to a better understanding of the applicability of federated learning to automotive anomaly detection.
+
+>> Outros pontos de análise:
+3.2. O experimento do Raspberry Pi não demonstra generalização para diferentes volumes de dados isoladamente
+Você substitui diferentes clientes pelo Raspberry Pi:
+- Client 2: 253 samples.
+- Client 4: 612 samples.
+- Client 6: 993 samples.
+Essa é uma estratégia interessante para investigar o custo computacional de treinamento em diferentes volumes.
+
+Mas, ao mudar o cliente, também muda a composição da partição, incluindo a composição de veículos.
+
+Portanto, o experimento não isola o efeito da quantidade de dados.
+
+Você está investigando a execução de treinamento local no Raspberry Pi sob diferentes condições de dados atribuídos.
+
+Eu manteria essa interpretação.
+The Raspberry Pi was evaluated using different client partitions, which provided varying local training-set sizes. Since the selected partitions also differ in vehicle composition, the experiments characterize the computational cost under different local data configurations rather than isolating the effect of sample count alone.
+
+
+
+
+Essa frase seria particularmente útil na Discussion.
+
+3.3. Os resultados do Raspberry Pi são promissores, mas não demonstram viabilidade em um sistema automotivo completo
+Você apresenta:
+- Treinamento por round.
+- Tempo por epoch.
+- Latência.
+- Throughput.
+- Payload por round.
+- Comunicação total.
+Isso é bom.
+
+Entretanto, na página 15, você afirma:
+“These results confirms the real-time operational feasibility of the proposed autoencoder in a edge device…”
+
+Eu não manteria essa afirmação nessa forma.
+
+O benchmark de inferência demonstra o desempenho do modelo nas condições do benchmark, não a viabilidade de um sistema automotivo completo.
+
+A sua medição de latência é muito baixa, aproximadamente 0.425 ms. Isso é interessante. Mas não inclui necessariamente:
+- Aquisição real dos dados OBD-II.
+- Comunicação com o ECU.
+- Conversão e processamento das mensagens.
+- Extração dos 105 features.
+- Integração com outras aplicações.
+- Execução simultânea de outros serviços.
+- Variação térmica e energética durante uma operação prolongada.
+Você também utiliza uma taxa de 1 a 10 Hz de sensores como referência, mas essa afirmação precisa de uma fonte apropriada e de uma discussão sobre a heterogeneidade das taxas de aquisição OBD-II.
+Eu substituiria por:
+The measured inference latency and throughput indicate that the evaluated autoencoder can execute efficiently on the Raspberry Pi 5 under the benchmark conditions. However, these measurements characterize model execution and do not account for the complete vehicle data acquisition and processing pipeline. Therefore, they provide an indication of computational feasibility on the evaluated edge device rather than a validation of a complete real-time automotive system.
+
+
+
+
+
+3.4. O throughput não deve ser interpretado como throughput de uma aplicação OBD-II completa
+Você apresenta throughput de aproximadamente 2,290 samples/s.
+
+Esse valor é um resultado de benchmark, mas o texto compara diretamente com uma frequência de aquisição OBD-II.
+
+Eu evitaria uma afirmação como:
+“...consumes low CPU, leaving space for other telemetry and control tasks.”
+
+Você não mediu a execução concorrente de outras tarefas, portanto essa afirmação não é demonstrada.
+
+O throughput também não necessariamente inclui toda a pipeline de aquisição, processamento e inferência.
+
+Eu manteria o número de throughput e retiraria a afirmação sobre disponibilidade de CPU para outras tarefas.
+
+3.5. O custo de comunicação está calculado como payload, não como overhead real de rede
+Você calcula:
+- 7,409 parâmetros.
+- Float32.
+- 29,636 bytes por direção.
+- 59.27 KB bidirecional por round.
+- 11.85 MB para 200 rounds.
+A aritmética do payload bruto é plausível:
+\[
+7{,}409\times4=29{,}636\text{ bytes}
+\]
+
+Mas isso não necessariamente corresponde ao tráfego real de rede.
+
+O cálculo aparentemente não inclui:
+- Serialização adicional.
+- Headers do protocolo.
+- TLS, se utilizado.
+- Headers de TCP/IP.
+- Retransmissões.
+- Overhead de Flower.
+- Outros payloads enviados além dos parâmetros, se houver.
+Eu chamaria isso de model parameter payload ou estimated model payload, não de measured network traffic.
+Sugestão de terminologia
+Termo atual	Termo recomendado
+Communication cost	Estimated model communication payload
+Payload per round	Bidirectional model payload per round
+Total communication	Estimated cumulative model payload
+Network overhead	Use somente se efetivamente medido
+
+Sugestão de redação
+The communication payload was estimated from the model parameter size, assuming that each parameter is transmitted as a 32-bit floating-point value. The resulting payload corresponds to the model parameters exchanged between the server and the client and does not account for protocol, transport, or other communication overheads.
+
+
+
+
+Eu considero essa distinção importante para evitar que um revisor questione o significado de 11.85 MB.
+
+3.6. O número de rounds deve ser verificado na tabela de comunicação
+Você informa:
+“All communication rounds took 11.85 MB.”
+
+O cálculo corresponde a 59.27 KB × 200 rounds, aproximadamente.
+
+Mas o protocolo federado possui early stopping e limite de 200 rounds.
+
+Se o treinamento termina antes de 200 rounds, o total de payload não é necessariamente 11.85 MB.
+
+Você precisa verificar:
+- O Raspberry Pi realmente participou de 200 rounds em cada benchmark?
+- Os benchmarks de comunicação foram realizados com o número máximo de rounds?
+- O número de rounds é fixo para o benchmark ou o treinamento foi interrompido por early stopping?
+- Os números de comunicação representam o payload de todos os rounds ou uma extrapolação?
+Se for extrapolação, descreva como tal.
+
+Se for medido, use o número efetivo de rounds.
+
+4.2. O scaler global precisa ser explicitamente contextualizado
+Na seção 4.1, você informa:
+“The data was normalized using a z-score scaler fitted using only the normal real-vehicle training samples.”
+
+Isso é metodologicamente coerente com a utilização de um scaler compartilhado, mas a arquitetura FL exige que essa decisão seja explicada com mais cuidado.
+
+Você utiliza um scaler ajustado sobre o conjunto combinado de amostras normais reais de treinamento, antes de aplicar a transformação nos clientes.
+
+Isso significa que o pré-processamento não é totalmente descentralizado.
+
+Eu não considero que isso invalide seu experimento, mas o escopo da afirmação sobre privacidade deve ser limitado.
+
+Por exemplo, você não deveria afirmar que todo o pipeline de treinamento mantém os dados locais se o pré-processamento utiliza estatísticas calculadas sobre dados agrupados centralmente.
+
+Você pode afirmar que:
+- Os registros brutos não são transmitidos durante as rounds federadas.
+- Os clientes utilizam o mesmo scaler.
+- O scaler foi ajustado previamente sobre o conjunto normal real de treinamento.
+- O experimento não implementa um pipeline de pré-processamento totalmente federado.
+
+Na seção 5.1, você informa que as métricas são calculadas como média entre os seis clientes e entre três seeds.
+
+Isso é importante, mas precisa ser mais preciso.
+
+Eu gostaria de saber como o desvio-padrão é calculado.
+
+Possibilidades:
+- Média das seis métricas de cliente em cada seed, seguida da média entre seeds.
+- Métrica global calculada por seed e depois agregada.
+- Média dos valores de cliente e seed em uma única operação.
+- Média de métricas e desvio calculado sobre todas as observações.
+Essas abordagens podem gerar resultados diferentes.
+
+O artigo precisa descrever o método de agregação utilizado para cada tabela.
+
+Eu também evitaria usar a expressão global performance para métricas que representam médias macro entre clientes.
+
+Se a métrica é calculada por cliente e depois agregada, eu utilizaria:
+mean client-level performance
+
+ou:
+client-averaged metrics
+
+Se você calcula métricas concatenando os registros, então pode utilizar:
+pooled test-set performance
+
+Essa distinção é importante para a interpretação.
+
+>> 6.2. O resultado de FedProx é modesto e precisa ser apresentado como tal
+Na Tabela 6, FedProx apresenta:
+- AP: 0.689 ± 0.004.
+- ROC-AUC: 0.585 ± 0.007.
+FedAvg:
+- AP: 0.682 ± 0.015.
+- ROC-AUC: 0.576 ± 0.010.
+Centralized:
+- AP: 0.712 ± 0.010.
+- ROC-AUC: 0.624 ± 0.015.
+FedProx apresenta uma melhora modesta em relação a FedAvg, mas permanece abaixo do Centralized nessas métricas.
+
+Isso é um resultado válido.
+
+Eu evitaria frases como:
+“FedProx mitigates client drift and improves federated convergence.”
+
+Você não demonstrou diretamente a mitigação do drift.
+
+Eu utilizaria:
+“FedProx achieved modest improvements over FedAvg in AP and ROC-AUC under the evaluated quantity-skew configuration.”
+
+Essa afirmação é suficiente e correta para os valores da tabela.
+
+O AP do Client 2 no Raspberry Pi merece investigação
+Na Tabela 7, o Client 2 apresenta:
+Método	AP	ROC-AUC
+FedAvg	0.621	0.408
+FedProx	0.622	0.418
+
+Esse resultado é particularmente importante.
+
+O ROC-AUC abaixo de 0.5 indica que, na avaliação apresentada, o ranking dos scores está pior do que o ranking aleatório, segundo a convenção de scores utilizados para classificar anomalias.
+
+Isso não significa necessariamente que o modelo seja inútil. Mas merece uma investigação antes da submissão.
+
+Eu verificaria:
+- A direção do score de reconstrução.
+- A correspondência entre rótulos e scores.
+- Se o ROC-AUC é calculado usando o score de reconstrução ou alguma transformação.
+- Se a avaliação está utilizando os mesmos dados e rótulos.
+- Se o resultado é consistente entre seeds.
+- Se o AP e ROC-AUC foram calculados corretamente.
+AP acima de 0.6 e ROC-AUC abaixo de 0.5 podem coexistir em determinadas situações, mas essa combinação merece análise, especialmente porque o ROC-AUC está abaixo de 0.5.
+
+Eu não descartaria esse resultado. Se ele estiver correto, pode ser um elemento interessante para a Discussion sobre variação entre clientes.
+
+6.4. O Client 2 não deve ser tratado como representativo de todos os clientes
+Você utiliza Client 2 como exemplo de cliente com menor quantidade de dados.
+
+Isso faz sentido, mas eu evitaria generalizar seu comportamento para os demais.
+
+Os clientes possuem diferentes partições, composição de veículos e volumes.
+
+O gráfico por cliente é uma boa escolha, mas eu faria a análise com cuidado, especialmente porque:
+- AP e ROC-AUC podem variar entre clientes.
+- O número de amostras por cliente é desigual.
+- Os test cohorts possuem diferentes composições.
+- Os resultados não representam necessariamente o comportamento de todos os veículos.
 
 \section{References}
 

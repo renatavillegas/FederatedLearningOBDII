@@ -64,46 +64,48 @@
 \@writefile{toc}{\contentsline {subsection}{\numberline {5.1}Six simulated clients}{11}{}\protected@file@percent }
 \@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces Anomaly detection performance using the P-99 threshold.}}{11}{}\protected@file@percent }
 \newlabel{tab:results_p99}{{4}{11}{Six simulated clients}{table.4}{}}
-\citation{mcmahan2017communication}
-\@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces Anomaly detection performance using P-95 and $p \ge 0.5$ for the supervised reference.}}{12}{}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces Anomaly detection performance using P-95 threshold.}}{12}{}\protected@file@percent }
 \newlabel{tab:results_p95}{{5}{12}{Six simulated clients}{table.5}{}}
-\newlabel{fig:umap_errors}{{2a}{12}{Six simulated clients}{subfigure.2.1}{}}
-\newlabel{sub@fig:umap_errors}{{a}{12}{Six simulated clients}{subfigure.2.1}{}}
-\newlabel{fig:umap_decision}{{2b}{12}{Six simulated clients}{subfigure.2.2}{}}
-\newlabel{sub@fig:umap_decision}{{b}{12}{Six simulated clients}{subfigure.2.2}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces UMAP projections of the FedAvg autoencoder latent representations for normal and anomalous test samples on IID scenario: (a) reconstruction error gradient (Top 5\% MSE) with the calibrated P-95 decision threshold; (b) spatial confusion matrix outcomes (TP, FP, TN, FN).}}{12}{}\protected@file@percent }
-\newlabel{fig:umap_latent}{{2}{12}{Six simulated clients}{figure.2}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {6}{\ignorespaces Threshold-independent anomaly detection performance (mean $\pm $ standard deviation across seeds 7, 21, and 42).}}{13}{}\protected@file@percent }
-\newlabel{tab:results_threshold_independent}{{6}{13}{Six simulated clients}{table.6}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Global ROC (left) and Precision--Recall (right) curves under the client-holdout protocol, macro-averaged over the six held-out client test cohorts across seeds 7, 21, and 42. Shaded areas denote $\pm 1$ standard deviation across seeds.}}{13}{}\protected@file@percent }
-\newlabel{fig:global_curves}{{3}{13}{Six simulated clients}{figure.3}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.2}Raspberry Pi Edge Performance and Communication Cost}{13}{}\protected@file@percent }
-\citation{mcmahan2017communication}
-\citation{li2020federated}
-\newlabel{fig:per_client_op}{{4a}{14}{Six simulated clients}{subfigure.4.1}{}}
-\newlabel{sub@fig:per_client_op}{{a}{14}{Six simulated clients}{subfigure.4.1}{}}
-\newlabel{fig:per_client_auc}{{4b}{14}{Six simulated clients}{subfigure.4.2}{}}
-\newlabel{sub@fig:per_client_auc}{{b}{14}{Six simulated clients}{subfigure.4.2}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Per-client anomaly detection performance under the quantity-skew scenario: (a) Operating point metrics (Recall and FPR at the calibrated P-99 threshold); (b) Threshold-independent ranking metrics (PR-AUC and ROC-AUC) comparing Centralized, FedAvg, FedProx ($\mu =0.1$), and Local models across the six client cohorts.}}{14}{}\protected@file@percent }
-\newlabel{fig:per_client_performance}{{4}{14}{Six simulated clients}{figure.4}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {7}{\ignorespaces Anomaly detection performance evaluated on the physical Raspberry Pi 5 edge client across local data volumes (P-99 threshold).}}{14}{}\protected@file@percent }
-\newlabel{tab:raspberry_volume_detection}{{7}{14}{Raspberry Pi Edge Performance and Communication Cost}{table.7}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.3}Discussion}{14}{}\protected@file@percent }
+\newlabel{fig:umap_errors_iid}{{2a}{13}{Six simulated clients}{subfigure.2.1}{}}
+\newlabel{sub@fig:umap_errors_iid}{{a}{13}{Six simulated clients}{subfigure.2.1}{}}
+\newlabel{fig:umap_decision_iid}{{2b}{13}{Six simulated clients}{subfigure.2.2}{}}
+\newlabel{sub@fig:umap_decision_iid}{{b}{13}{Six simulated clients}{subfigure.2.2}{}}
+\newlabel{fig:umap_errors_non_iid}{{2c}{13}{Six simulated clients}{subfigure.2.3}{}}
+\newlabel{sub@fig:umap_errors_non_iid}{{c}{13}{Six simulated clients}{subfigure.2.3}{}}
+\newlabel{fig:umap_decision_non_iid}{{2d}{13}{Six simulated clients}{subfigure.2.4}{}}
+\newlabel{sub@fig:umap_decision_non_iid}{{d}{13}{Six simulated clients}{subfigure.2.4}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces MAP projections of the autoencoder latent representations at the P-95 threshold. Panels (a) and (b) show the IID FedAvg configuration, while panels (c) and (d) show the quantity-skew FedProx configuration (($\mu =0.1$))}}{13}{}\protected@file@percent }
+\newlabel{fig:umap_latent}{{2}{13}{Six simulated clients}{figure.2}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {6}{\ignorespaces AP and ROC-AUC anomaly detection performance.}}{14}{}\protected@file@percent }
+\newlabel{tab:results_threshold_independent}{{6}{14}{Six simulated clients}{table.6}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Global ROC (left) and Precision--Recall (right) curves under the client-holdout protocol, macro-averaged over the six held-out client test cohorts across seeds 7, 21, and 42. Shaded areas denote $\pm 1$ standard deviation across seeds.}}{15}{}\protected@file@percent }
+\newlabel{fig:global_curves}{{3}{15}{Six simulated clients}{figure.3}{}}
+\newlabel{fig:per_client_op}{{4a}{15}{Six simulated clients}{subfigure.4.1}{}}
+\newlabel{sub@fig:per_client_op}{{a}{15}{Six simulated clients}{subfigure.4.1}{}}
+\newlabel{fig:per_client_auc}{{4b}{15}{Six simulated clients}{subfigure.4.2}{}}
+\newlabel{sub@fig:per_client_auc}{{b}{15}{Six simulated clients}{subfigure.4.2}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Non-IID Per-client anomaly detection p: (a) Operating point metrics (Recall and FPR at P-99); (b) PR-AUC and ROC-AUC on Centralized, FedAvg, FedProx ($\mu =0.1$), and Local models across the six client splits.}}{15}{}\protected@file@percent }
+\newlabel{fig:per_client_performance}{{4}{15}{Six simulated clients}{figure.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.2}Raspberry Pi Detection Results}{15}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.3}Raspberry Pi Computational Performance}{15}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.4}Raspberry Pi Edge Performance and Communication Cost}{15}{}\protected@file@percent }
 \citation{barbosa2025practical}
 \citation{beutel2020flower}
 \citation{braun2025which}
+\@writefile{lot}{\contentsline {table}{\numberline {7}{\ignorespaces Anomaly detection performance per-client evaluated with P-99 threshold.}}{16}{}\protected@file@percent }
+\newlabel{tab:raspberry_volume_detection}{{7}{16}{Raspberry Pi Edge Performance and Communication Cost}{table.7}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {8}{\ignorespaces Computational and communication performance on the physical Raspberry Pi 5 edge client.}}{16}{}\protected@file@percent }
+\newlabel{tab:raspberry_computational}{{8}{16}{Raspberry Pi Edge Performance and Communication Cost}{table.8}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {6}Conclusion}{16}{}\protected@file@percent }
+\newlabel{sec:Conclusion}{{6}{16}{Conclusion}{section.6}{}}
 \bibstyle{sbc}
 \bibdata{sbc-template}
 \bibcite{barbosa2025practical}{Barbosa and Mattos 2025}
 \bibcite{beutel2020flower}{Beutel et~al. 2020}
-\@writefile{lot}{\contentsline {table}{\numberline {8}{\ignorespaces Computational and communication performance benchmarked on the physical Raspberry Pi 5 edge client across local data volumes.}}{15}{}\protected@file@percent }
-\newlabel{tab:raspberry_computational}{{8}{15}{Raspberry Pi Edge Performance and Communication Cost}{table.8}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {6}Conclusion}{15}{}\protected@file@percent }
-\newlabel{sec:Conclusion}{{6}{15}{Conclusion}{section.6}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {7}References}{15}{}\protected@file@percent }
 \bibcite{braun2025which}{Braun et~al. 2025}
 \bibcite{oliveira2025data}{de~Oliveira et~al. 2025}
 \bibcite{ghahramani2004unsupervised}{Ghahramani 2004}
+\@writefile{toc}{\contentsline {section}{\numberline {7}References}{20}{}\protected@file@percent }
 \bibcite{goodfellow2016deep}{Goodfellow et~al. 2016}
 \bibcite{hanselmann2020canet}{Hanselmann et~al. 2020}
 \bibcite{kairouz2021advances}{Kairouz et~al. 2021}
@@ -114,4 +116,4 @@
 \bibcite{sakurada2014anomaly}{Sakurada and Yairi 2014}
 \bibcite{sousa2023entropy}{Sousa et~al. 2023}
 \bibcite{souza2024aprendizado}{Souza et~al. 2024}
-\gdef \@abspage@last{16}
+\gdef \@abspage@last{21}
