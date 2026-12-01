@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.28 (TeX Live 2025/Debian) (preloaded format=pdflatex 2026.11.14)  1 DEC 2026 04:47
+This is pdfTeX, Version 3.141592653-2.6-1.40.28 (TeX Live 2025/Debian) (preloaded format=pdflatex 2026.11.14)  1 DEC 2026 10:00
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -403,18 +403,18 @@ File: ot1pcr.fd 2001/06/04 font definitions for OT1/pcr.
 {/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map}{/usr/share/texlive/texmf-di
 st/fonts/enc/dvips/base/8r.enc}]
 LaTeX Font Info:    Trying to load font information for TS1+ptm on input line 5
-1.
+2.
  (/usr/share/texlive/texmf-dist/tex/latex/psnfss/ts1ptm.fd
 File: ts1ptm.fd 2001/06/04 font definitions for TS1/ptm.
 )
 [2] [3] [4] [5]
-LaTeX Font Info:    Trying to load font information for OT1+phv on input line 2
-31.
+LaTeX Font Info:    Trying to load font information for OT1+phv on input line 1
+85.
  (/usr/share/texlive/texmf-dist/tex/latex/psnfss/ot1phv.fd
 File: ot1phv.fd 2020/03/25 scalable font definitions for OT1/phv.
 )
 [6] [7]
-Underfull \hbox (badness 3492) in paragraph at lines 304--305
+Underfull \hbox (badness 3492) in paragraph at lines 258--259
 \OT1/ptm/m/n/12 The fed-er-ated learn-ing ar-chi-tec-ture was im-ple-mented us-
 ing the Flower frame-
  []
@@ -423,89 +423,87 @@ ing the Flower frame-
 File: figures/federated_architecture.png Graphic file (type png)
 <use figures/federated_architecture.png>
 Package pdftex.def Info: figures/federated_architecture.png  used on input line
- 308.
+ 262.
 (pdftex.def)             Requested size: 213.39568pt x 114.22063pt.
-[8 <./figures/federated_architecture.png>]
+[8 <./figures/federated_architecture.png>] [9]
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [10]
 
 LaTeX Warning: `!h' float specifier changed to `!ht'.
 
-
-Underfull \vbox (badness 1019) has occurred while \output is active []
-
- [9]
-[10] [11]
-<figures/fedavg_umap_errors_p95.png, id=57, 465.12971pt x 368.577pt>
+[11] [12]
+<figures/fedavg_umap_errors_p95.png, id=60, 465.12971pt x 368.577pt>
 File: figures/fedavg_umap_errors_p95.png Graphic file (type png)
 <use figures/fedavg_umap_errors_p95.png>
 Package pdftex.def Info: figures/fedavg_umap_errors_p95.png  used on input line
- 455.
+ 409.
 (pdftex.def)             Requested size: 204.85802pt x 162.33183pt.
-<figures/fedavg_umap_p95_decision.png, id=58, 458.48088pt x 369.73332pt>
+<figures/fedavg_umap_p95_decision.png, id=61, 458.48088pt x 369.73332pt>
 File: figures/fedavg_umap_p95_decision.png Graphic file (type png)
 <use figures/fedavg_umap_p95_decision.png>
 Package pdftex.def Info: figures/fedavg_umap_p95_decision.png  used on input li
-ne 462.
+ne 416.
 (pdftex.def)             Requested size: 204.85802pt x 165.20499pt.
-<figures/fedprox_umap_non_iid_errors_p95.png, id=59, 465.12971pt x 368.28792pt>
+<figures/fedprox_umap_non_iid_errors_p95.png, id=62, 465.12971pt x 368.28792pt>
 
 File: figures/fedprox_umap_non_iid_errors_p95.png Graphic file (type png)
 <use figures/fedprox_umap_non_iid_errors_p95.png>
 Package pdftex.def Info: figures/fedprox_umap_non_iid_errors_p95.png  used on i
-nput line 469.
+nput line 423.
 (pdftex.def)             Requested size: 204.85802pt x 162.20453pt.
-<figures/fedprox_umap_non_iid_p95_decision.png, id=60, 447.78493pt x 369.73332p
+<figures/fedprox_umap_non_iid_p95_decision.png, id=63, 447.78493pt x 369.73332p
 t>
 File: figures/fedprox_umap_non_iid_p95_decision.png Graphic file (type png)
 <use figures/fedprox_umap_non_iid_p95_decision.png>
 Package pdftex.def Info: figures/fedprox_umap_non_iid_p95_decision.png  used on
- input line 476.
+ input line 430.
 (pdftex.def)             Requested size: 204.85802pt x 169.14851pt.
 
 
 LaTeX Warning: `!h' float specifier changed to `!ht'.
 
-[12] [13 <./figures/fedavg_umap_errors_p95.png> <./figures/fedavg_umap_p95_deci
-sion.png> <./figures/fedprox_umap_non_iid_errors_p95.png> <./figures/fedprox_um
-ap_non_iid_p95_decision.png>]
-<figures/roc_precision_recall_client_holdout_seeds_7_21_42.png, id=74, 1004.553
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [13]
+[14 <./figures/fedavg_umap_errors_p95.png> <./figures/fedavg_umap_p95_decision.
+png> <./figures/fedprox_umap_non_iid_errors_p95.png> <./figures/fedprox_umap_no
+n_iid_p95_decision.png>]
+<figures/roc_precision_recall_client_holdout_seeds_7_21_42.png, id=77, 1004.553
 pt x 426.393pt>
 File: figures/roc_precision_recall_client_holdout_seeds_7_21_42.png Graphic fil
 e (type png)
 <use figures/roc_precision_recall_client_holdout_seeds_7_21_42.png>
 Package pdftex.def Info: figures/roc_precision_recall_client_holdout_seeds_7_21
-_42.png  used on input line 518.
+_42.png  used on input line 472.
 (pdftex.def)             Requested size: 418.2537pt x 177.53535pt.
-<figures/client_test_operating_point_quantity_skew.png, id=75, 875.27pt x 354.9
+<figures/client_test_operating_point_quantity_skew.png, id=78, 875.27pt x 354.9
 26pt>
 File: figures/client_test_operating_point_quantity_skew.png Graphic file (type 
 png)
 <use figures/client_test_operating_point_quantity_skew.png>
 Package pdftex.def Info: figures/client_test_operating_point_quantity_skew.png 
- used on input line 530.
+ used on input line 484.
 (pdftex.def)             Requested size: 209.1301pt x 84.79945pt.
-<figures/client_test_auc_quantity_skew.png, id=76, 875.27pt x 354.926pt>
+<figures/client_test_auc_quantity_skew.png, id=79, 875.27pt x 354.926pt>
 File: figures/client_test_auc_quantity_skew.png Graphic file (type png)
 <use figures/client_test_auc_quantity_skew.png>
 Package pdftex.def Info: figures/client_test_auc_quantity_skew.png  used on inp
-ut line 537.
+ut line 491.
 (pdftex.def)             Requested size: 209.1301pt x 84.79945pt.
 
-Underfull \hbox (badness 3302) in paragraph at lines 538--538
+Underfull \hbox (badness 3302) in paragraph at lines 492--492
 [] \OT1/phv/b/n/8 (b) |Rank-ing per-for-mance (PR-AUC and
  []
 
-
-Underfull \vbox (badness 10000) has occurred while \output is active []
-
- [14]
-[15 <./figures/roc_precision_recall_client_holdout_seeds_7_21_42.png> <./figure
-s/client_test_operating_point_quantity_skew.png> <./figures/client_test_auc_qua
-ntity_skew.png>]
+[15 <./figures/roc_precision_recall_client_holdout_seeds_7_21_42.png>]
 
 LaTeX Warning: No positions in optional float specifier.
-               Default added (so using `tbp') on input line 577.
+               Default added (so using `tbp') on input line 531.
 
-[16] (./main.bbl [17]) [18] (./main.aux)
+[16 <./figures/client_test_operating_point_quantity_skew.png> <./figures/client
+_test_auc_quantity_skew.png>] [17] (./main.bbl [18]) [19] (./main.aux)
  ***********
 LaTeX2e <2025-11-01>
 L3 programming layer <2026-01-19>
@@ -514,11 +512,11 @@ L3 programming layer <2026-01-19>
 Here is how much of TeX's memory you used:
  7058 strings out of 469421
  115386 string characters out of 5467708
- 541300 words of memory out of 5000000
+ 540300 words of memory out of 5000000
  35620 multiletter control sequences out of 15000+600000
  659146 words of font info for 105 fonts, out of 8000000 for 9000
  61 hyphenation exceptions out of 8191
- 72i,16n,79p,1270b,557s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 72i,16n,79p,1236b,557s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb></us
 r/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb></usr/shar
 e/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi12.pfb></usr/share/texl
@@ -536,10 +534,10 @@ live/texmf-dist/fonts/type1/urw/helvetic/uhvb8a.pfb></usr/share/texlive/texmf-d
 ist/fonts/type1/urw/times/utmb8a.pfb></usr/share/texlive/texmf-dist/fonts/type1
 /urw/times/utmbi8a.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/times/utm
 r8a.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/times/utmri8a.pfb>
-Output written on main.pdf (18 pages, 1605795 bytes).
+Output written on main.pdf (19 pages, 1606361 bytes).
 PDF statistics:
- 175 PDF objects out of 1000 (max. 8388607)
- 100 compressed objects within 1 object stream
+ 180 PDF objects out of 1000 (max. 8388607)
+ 103 compressed objects within 2 object streams
  0 named destinations out of 1000 (max. 500000)
  41 words of extra memory for PDF output out of 10000 (max. 10000000)
 

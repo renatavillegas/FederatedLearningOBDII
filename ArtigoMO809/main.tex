@@ -39,12 +39,13 @@ This work studies the use of federated learning for anomaly detection in automot
 
 \section{Introduction}
 \label{sec:introduction}
-The increasing availability of automotive sensor data creates opportunities for data-driven vehicle anomaly detection. However, centralized learning approaches require data from different vehicles to be collected in a common location, raising concerns regarding data privacy, communication overhead,
-and scalability. Federated learning offers an alternative by enabling collaborative model training while keeping local data at each client.
 
-The integration of Internet of Things (IoT) technologies has enabled the collection and analysis of massive amounts of data from on-board diagnostics (OBD-II) systems. However, the sheer volume of data and the heterogeneous nature of vehicular networks pose significant challenges for data processing and analysis. Federated Learning (FL) has emerged as a promising solution to address these challenges by enabling decentralized data analysis and model training without transferring raw data across devices. This work investigates the application of FL for anomaly detection in automotive OBD-II data using an unsupervised learning approach, specifically an autoencoder.
+The increasing availability of automotive sensor data creates opportunities for data-driven vehicle anomaly detection and the integration of Internet of Things (IoT) technologies has also enabled the collection and analysis of massive amounts of data from on-board diagnostics (OBD-II) systems.
+However, centralized learning approaches require data from different vehicles to be collected in a common location, raising concerns regarding data privacy, communication overhead, and scalability. Furthermore, vehicle driving profiles and sensor baselines vary significantly across models, the amount of data to be transferred to a central device is impracticable, and physical fault observations are scarce and costly to label.  Federated learning offers an alternative by enabling collaborative model training while keeping local data at each client.
 
-This work develops a model for anomaly detection using unsupervised learning and evaluates the performance of this model under both Independent and Identically Distributed (IID) and non-IID data distributions. We compare the performance of the federated learning models (FedAvg and FedProx) with local and centralized approaches. Additionally, we explore the deployment of these models on a Raspberry Pi, to evaluate the computational and communication costs.
+Federated Learning (FL) can be an alterative to address these challenges by enabling decentralized data analysis and model training without transferring raw data across devices. Despite being commonly used on mobile systems, its application to unsupervised vehicular anomaly detection still have some open points, for instance: a comparison to centralized and local training using an unsupervised model; evaluation of the model on sample-volume heterogeneity; evaluation of the client performance on a edge device. 
+
+This work develops an undercomplete dense autoencoder trained on nominal real-vehicle sensor data to investigate unsupervised anomaly detection across six client using. A local, a centralized, and a federated model (FedAvg and FedProx) are evaluated and compared under both balanced (IID) and quantity-skew (non-IID) data distributions. Adittionaly, a physical Raspberry Pi 5 is incorporated as an embedded federated client and its performance is analyzed.  incorporating a physical Raspberry Pi 5 as an active embedded federated client.
 
 The major contributions of this work are:
 \begin{itemize}
@@ -52,29 +53,6 @@ The major contributions of this work are:
 	\item An experimental evaluation of a physical Raspberry Pi 5 as a federated edge client to compare the perfomance on the IID and non-IID scenarios without transferring raw sensor data.
 	\item An analysis of the computational costs of local training on the Raspberry Pi under different local data-volume conditions.
 \end{itemize}
-
-% =========================================================================
-% SUGESTÃO DE REESTRUTURAÇÃO DA INTRODUÇÃO (conforme comments.txt - Parte 1):
-% =========================================================================
-% The widespread integration of On-Board Diagnostics (OBD-II) interfaces and automotive sensors has expanded the availability of high-dimensional telemetry data, creating opportunities for data-driven vehicle health monitoring and anomaly detection. However, practical deployment in commercial fleets faces critical challenges: vehicle driving profiles and sensor baselines vary significantly across models, representative physical fault observations are scarce and costly to label, and transmitting continuous high-frequency telemetry to a centralized repository raises severe privacy concerns, bandwidth bottlenecks, and scalability limitations.
-% 
-% Federated Learning (FL) has emerged as a compelling decentralized paradigm, enabling distributed vehicles to collaboratively optimize a shared machine learning model without transferring raw sensor measurements. While FL is widely studied in vision and mobile applications, its application to unsupervised vehicular anomaly detection remains open to several empirical questions:
-% \begin{enumerate}
-%     \item How does an unsupervised autoencoder trained via federated learning compare against isolated local training and centralized baselines under strict vehicle-level holdout conditions?
-%     \item How does local sample-volume heterogeneity (\textit{quantity skew}) affect federated convergence, and to what extent does proximal regularization (FedProx) mitigate client drift?
-%     \item Can a low-cost, resource-constrained physical edge node—such as a Raspberry Pi 5—participate as an active training client in the federated loop within realistic computational budgets?
-% \end{enumerate}
-% 
-% To address these questions, this work investigates unsupervised anomaly detection across six client cohorts using an undercomplete dense autoencoder trained strictly on nominal real-vehicle sensor data. We systematically evaluate centralized, local, and federated optimization (FedAvg and FedProx) under both balanced (IID) and quantity-skew (non-IID) data distributions, incorporating a physical Raspberry Pi 5 as an active embedded federated client.
-% 
-% The major contributions of this work are:
-% \begin{itemize}
-%     \item A comparative evaluation of Centralized, Local, and FedAvg methods under balanced IID data, and Centralized, Local, FedAvg, and FedProx ($\mu=0.1$) under quantity-skew data heterogeneity, benchmarked against a centralized supervised reference upper bound.
-%     \item An empirical deployment of a physical Raspberry Pi 5 operating as an active federated training client and edge inference node under diverse vehicle data allocations.
-%     \item An analysis of local training execution costs across varying local data configurations, accompanied by measured inference latency, processing throughput, and estimated model parameter communication payloads.
-% \end{itemize}
-% =========================================================================
-
 
 The work is divided as follows: First, Section~\ref{sec:RelatedWork} shows recent advances in vehicular machine learning, federated learning, and edge computing. An introduction of the conceptual background on OBD-II telemetry, unsupervised autoencoders, and federated learning is presented on \ref{sec:Background}. Section~\ref{sec:ExperimentalSetup} details the experimental setup, including the dataset, the data partitioning, the model architecture, the Raspberry Pi experiment, and the evaluated metrics. Section~\ref{sec:Results} presents and discusses the metrics of the experiments on the simulated clients and physical edge clients. Finally, Section~\ref{sec:Conclusion} concludes the paper and discuss directions for future research.
 
@@ -112,20 +90,12 @@ This work investigates the use an autoencoder structure for unsupervised anomaly
 \label{subsec:Obd2}
 %Aqui só falar uma breve introdução de quais sensores são medidos com OBD-II, como é o protocolo e estudos de ML que usam ele. 2 - 3 parágrafos
 % Dá pra citar esse no OBD-II https://www.mdpi.com/1424-8220/25/13/4057 (inclua nas referencias) além dos outros 
-Ajude a corrigir os erros e melhorar The On-Board Diagnostics II (OBD-II) protocol is a standard that specifies the diagnostic requirements, message formatting and connectors specifications for diagnostic tools to access vehicle data across different manufacturers. It uses Data Link Connector (DCL) to show real-time data from engine and chassis sensors, including engine rotational speed (RPM), vehicle speed, intake manifold pressure, coolant temperature, mass air flow (MAF), throttle position, and short/long-term fuel trims.
 
-Predefined threshold rules can trigger the Diagnostic Trouble Codes (DTCs) when a sensor reading falls outside the operational tolerance. However, this alert happens only after the physical degradation has occurred. Machine Learning techniques ~\cite{michailidis2025review} can be used to learn the correlations between the signals to improve the predictive maintenance and early anomaly detection ~\cite{braun2025which}. 
+The On-Board Diagnostics II (OBD-II) protocol is a standard that specifies the diagnostic requirements, message formatting and connectors specifications for diagnostic tools to access vehicle data across different manufacturers. The data is accessed through a Data Link Connector (DLC) and its PIDs expose real-time real-time data from engine and chassis sensors, including engine rotational speed (RPM), vehicle speed, intake manifold pressure, coolant temperature, mass air flow (MAF), throttle position, and short/long-term fuel trims.
+
+Predefined threshold rules on Eletronic Control Units can trigger the Diagnostic Trouble Codes (DTCs) when a sensor reading falls outside the operational tolerance. However, this alert may happen only after the physical degradation has occurred and does not provide a continuous health tracking. Machine Learning techniques ~\cite{michailidis2025review} can be used to learn the correlations between the signals to improve the predictive maintenance and early anomaly detection ~\cite{braun2025which}. 
 
 Despite advances in machine learning models, anomaly detection in automotive OBD-II data streams remains challenging due to the noisy and nonlinear nature of the data. Furthermore, sensor readings are influenced by ambient conditions, engine operating temperature, and dynamic driving patterns. Vehicle hardware also varies across manufacturers and models. In addition, physical faults are not deterministic, making them difficult to reproduce intentionally for the generation of labeled datasets.
-% 
-
-% =========================================================================
-% SUGESTÃO PARA: 2.1 Automotive OBD-II Anomaly Detection (Resumida em 2 parágrafos)
-% =========================================================================
-% The On-Board Diagnostics II (OBD-II) protocol standardizes diagnostic interfaces and message formats across Electronic Control Units (ECUs), allowing external nodes to query Parameter IDs (PIDs) through a Data Link Connector (DLC). PIDs expose real-time powertrain measurements such as engine rotational speed (RPM), vehicle speed, coolant temperature, intake air flow, and fuel trims, though the exact subset of supported parameters varies across vehicle manufacturers and models. While ECUs use predefined rule-based thresholds to trigger Diagnostic Trouble Codes (DTCs) when specific monitoring criteria are satisfied, DTCs provide discrete event notifications rather than continuous health tracking. In this context, data-driven \textit{anomaly detection} differs from traditional \textit{fault diagnosis}: rather than isolating and classifying a specific defective component, it identifies multivariate statistical deviations from learned nominal operating behavior without requiring prior knowledge of specific fault signatures~\cite{michailidis2025review}.
-% 
-% Detecting anomalies in continuous OBD-II streams poses distinct technical challenges. Automotive telemetry exhibits pronounced non-linear variability driven by engine load, ambient conditions, and driving profiles, while baseline sensor values naturally differ across individual vehicles. Furthermore, acquiring representative, exhaustively labeled datasets of physical vehicle faults is hazardous, costly, and unfeasible across production fleets. These operational characteristics motivate the adoption of unsupervised learning: by training models exclusively on nominal operating data, the system learns multi-sensor correlations of normal driving states and flags abnormal conditions via elevated reconstruction error, without relying on historical fault labels during training~\cite{braun2025which}.
-% =========================================================================
 
 \subsection{Unsupervised Learning and Autoencoders}
 \label{subsec:Autoencoder}
@@ -157,40 +127,21 @@ The reconstruction error is defined as:
 
 Where $(\hat{x}')$ is the reconstruction produced by the autoencoder. Higher scores indicate higher deviations between the observed and reconstructed sensor values and suggest anomalous behavior. A predefined threshold can be applied to classify samples as normal or anomalous~\cite{hanselmann2020canet}.
 
- 
-% For anomaly detection, the autoencoder is trained strictly on normal operating data, allowing it to learn the low-dimensional manifold and correlations that characterize nominal vehicle states~\cite{sakurada2014anomaly}. When an anomalous sample $x'$ containing component deviations or sensor faults is presented during inference, the constrained latent bottleneck cannot accurately reconstruct the unseen patterns. The resulting reconstruction error $\|x' - \hat{x}'\|^2$ is significantly elevated compared to nominal records, serving as a continuous anomaly score that can be thresholded to trigger diagnostic warnings~\cite{hanselmann2020canet}.
-
-
-% =========================================================================
-% SUGESTÃO PARA: 2.2 Unsupervised Learning and Autoencoders (3-4 parágrafos)
-% =========================================================================
-% Supervised machine learning algorithms rely heavily on the availability of balanced, exhaustively labeled training datasets. In vehicular monitoring, however, obtaining labeled anomaly data presents severe practical bottlenecks: physical failures are rare, highly diverse in manifestation, and dangerous or cost-prohibitive to induce in operating vehicles. Consequently, collecting representative labeled fault signatures across diverse vehicle models and driving regimes is unfeasible in production fleets. Unsupervised learning overcomes these constraints by modeling the underlying statistical structure of nominal operating conditions without requiring fault labels or prior assumptions about anomaly signatures~\cite{ghahramani2004unsupervised}.
-% 
-% Unsupervised learning paradigms encompass several distinct methodologies, including clustering algorithms, density estimation models, and dimensionality reduction techniques. Clustering methods (such as k-means or DBSCAN) group data points based on geometric proximity, while probabilistic density estimators (such as Gaussian Mixture Models) assign low probabilities to outliers. In high-dimensional sensor settings, dimensionality reduction techniques—ranging from linear Principal Component Analysis (PCA) to non-linear manifold learning such as UMAP~\cite{mcinnes2018umap}—project high-dimensional sensor spaces into lower-dimensional representations that capture the dominant manifold of normal vehicle operation.
-% 
-% Within neural network architectures, autoencoders represent a powerful non-linear encoder-decoder framework for unsupervised representation learning~\cite{goodfellow2016deep}. An undercomplete autoencoder consists of two complementary components: an encoder network $f_\theta: \mathbb{R}^D \rightarrow \mathbb{R}^d$ that compresses the high-dimensional input vector $x$ into a lower-dimensional latent bottleneck representation $z = f_\theta(x)$, and a decoder network $g_\phi: \mathbb{R}^d \rightarrow \mathbb{R}^D$ that reconstructs an approximation of the original input $\hat{x} = g_\phi(z) = g_\phi(f_\theta(x))$. The network parameters are optimized by minimizing the Mean Squared Error (MSE) reconstruction loss across nominal training samples:
-% \begin{equation}
-% \mathcal{L}(x, \hat{x}) = \frac{1}{D} \sum_{j=1}^D (x_j - \hat{x}_j)^2
-% \end{equation}
-% 
-% For anomaly detection, the autoencoder is trained strictly on normal operating data, allowing it to learn the low-dimensional manifold and correlations that characterize nominal vehicle states~\cite{sakurada2014anomaly}. When an anomalous sample $x'$ containing component deviations or sensor faults is presented during inference, the constrained latent bottleneck cannot accurately reconstruct the unseen patterns. The resulting reconstruction error $\|x' - \hat{x}'\|^2$ is significantly elevated compared to nominal records, serving as a continuous anomaly score that can be thresholded to trigger diagnostic warnings~\cite{hanselmann2020canet}.
-
 \subsection{Federated Learning}
 \label{subsec:FederatedLearning}
 
 Federated Learning (FL) is a distributed machine learning technique that uses multiple decentralized clients to collaboratively optimize and train a shared global model without sharing their training data ~\cite{mcmahan2017communication}. Flower ~\cite{beutel2020flower} is a friendly federated learning framework in which the central server coordinates the client participation, the communication rounds, and aggregates the model parameters.
 
-The most common aggregation method is the Federated Averaging (FedAvg) algorithm~\cite{mcmahan2017communication}. In this algorithm, it is used the weighted average of local empirical losses as described by the following equation.
+The most common aggregation method is the Federated Averaging (FedAvg) algorithm~\cite{mcmahan2017communication}. In this algorithm, it is used the weighted average of local empirical losses as described by the following equations.
 % --- Sugestão pontual (conforme comments.txt - diferenciar objetivo global de agregação):
-% The federation aims to solve a global optimization objective defined as the weighted sum of local empirical losses:
+The federation aims to solve a global optimization objective defined as the weighted sum of local empirical losses:
 \begin{align}
 	\min_{w \in \mathbb{R}^P} f(w) &= \sum_{k=1}^K \frac{n_k}{n} F_k(w), \quad \text{where} \quad F_k(w) = \frac{1}{n_k} \sum_{i=1}^{n_k} \ell(w; x_i)
 	\end{align}
 Where $n_k$ is the number of local training samples at client $k$, $n = \sum_k n_k$ is the total number of samples across all clients, and $\ell(w; x_i)$ is the local loss.
 
- In each communication round $t$, the central server sends the current global parameters $w^t$ to the participating clients. Each client $k$ performs $E$ epochs of local training, updating its local model to $w_k^{t+1}$. The server then collects the local parameter updates and computes the aggregated global model:
-% --- Sugestão pontual (indicar que este é o passo de agregação de parâmetros do FedAvg):
-% The server then executes the parameter aggregation step of the Federated Averaging (FedAvg) algorithm~\cite{mcmahan2017communication}:
+ In each communication round $t$, the central server sends the current global parameters $w^t$ to the participating clients. Each client $k$ performs $E$ epochs of local training, updating its local model to $w_k^{t+1}$. The server then collects the local parameter updates and computes the aggregated model. For the Federated Averaging we have ~\cite{mcmahan2017communication}:
+
 \begin{align}
 	w^{t+1} &= \sum_{k=1}^K \frac{n_k}{n} w_k^{t+1}
 \end{align}
@@ -550,9 +501,9 @@ The anomaly detection performance was examined at the client level to investigat
 \subsection{Raspberry Pi Detection Results}
 \label{subsec:RaspberryDetection}
 
-To evaluate model behavior when deployed on embedded edge hardware across diverse vehicle partitions, the physical Raspberry Pi 5 node (Quad-core ARM Cortex-A76 @ 2.4~GHz, 8~GB RAM) was evaluated under the quantity-skew distribution for three representative client cohorts: Client~2 (Low volume: 253 training samples), Client~4 (Medium volume: 612 samples), and Client~6 (High volume: 993 samples). 
+To evaluate model behavior when deployed on embedded edge hardware across diverse vehicle partitions, the physical Raspberry Pi 5 node (Quad-core ARM Cortex-A76 @ 2.4~GHz, 8~GB RAM) was evaluated under the quantity-skew distribution for three representative client splits: Client~2 (253 training samples), Client~4 (612 samples), and Client~6 (993 samples). 
 
-Table~\ref{tab:raspberry_volume_detection} reports the anomaly detection performance evaluated on each edge client cohort at the conservative P-99 decision threshold. Across all three clients, precision remains consistently high ($> 93\%$) and false-positive rates remain suppressed below $2\%$. However, detection metrics exhibit substantial variation across client cohorts. In particular, Client~2 attains an AP of $0.621$ for FedAvg and $0.622$ for FedProx, but an ROC-AUC of $0.408$ and $0.418$, respectively. This divergent behavior occurs because Client~2's held-out test cohort contains real vehicle \textit{live9}, whose baseline nominal sensor readings differ from the pooled validation distribution. Consequently, normal records from \textit{live9} produce slightly elevated reconstruction errors that invert the lower-threshold ranking of the ROC curve, while high-magnitude anomalies continue to generate the largest reconstruction errors, preserving an AP above $0.62$. These findings illustrate that performance can vary significantly across vehicle models and driving profiles, indicating that Client~2 represents a challenging vehicle-level partition rather than the expected behavior of all vehicular clients.
+Table~\ref{tab:raspberry_volume_detection} shows the anomaly detection performance evaluated on each edge client at the P-99 decision threshold. Across all three clients, precision remains consistently high ($> 93\%$) and false-positive rates remain suppressed below $2\%$. However, the detection metrics had a high variation across the clients. In particular, Client~2 had an AP of $0.621$ for FedAvg and $0.622$ for FedProx, and an PAC of $0.408$ and $0.418$, respectively. This divergent behavior occurs because Client~2's test split contains a real vehicle whose baseline nominal sensor readings differ from the pooled validation distribution. Consequently, normal records from this vehicle produce higher reconstruction errors that invert the lower-threshold ranking of the ROC curve, while anomalies continue to generate the largest reconstruction errors, preserving an AP above $0.62$. This result illustrate that the  performance can vary across vehicle models and driving profiles, and indicates that this client represents a challenging vehicle-level partition rather than the expected behavior of all vehicular clients.
 
 \begin{table*}[t]
 	\tiny
@@ -575,7 +526,7 @@ Table~\ref{tab:raspberry_volume_detection} reports the anomaly detection perform
 \subsection{Raspberry Pi Computational Performance and Estimated Communication Payload}
 \label{subsec:RaspberryCompute}
 
-The Raspberry Pi 5 was evaluated using different client partitions, which provided varying local training-set sizes. Since the selected partitions also differ in vehicle composition, the experiments characterize the computational cost under different local data configurations rather than isolating the effect of sample count alone. Table~\ref{tab:raspberry_computational} summarizes the local training computation time, inference latency, throughput, and estimated model communication payload benchmarked on the physical edge device.
+The Raspberry Pi 5 was evaluated using different client partitions, which provided varying local training-set sizes. Since the selected partitions also differ in vehicle composition, the experiments characterize the computational cost under different local data configurations rather than isolating the effect of sample count alone. Table~\ref{tab:raspberry_computational} summarizes the local training computation time, inference latency, throughput, and estimated model communication payload calculated on the physical edge device.
 
 \begin{table*}[]
 	\centering
@@ -596,11 +547,11 @@ The Raspberry Pi 5 was evaluated using different client partitions, which provid
 }
 \end{table*}
 
-The measured inference latency ($0.425 \pm 0.007$~ms) and throughput ($> 2,290$~samples/s) indicate that the evaluated autoencoder can execute efficiently on the Raspberry Pi 5 under the benchmark conditions. However, these measurements characterize model execution and do not account for the complete vehicle data acquisition, CAN message parsing, and feature extraction pipeline. Therefore, they provide an indication of computational feasibility on the evaluated edge device rather than a validation of a complete real-time automotive system.
+The measured inference latency ($0.425 \pm 0.007$~ms) and throughput ($> 2,290$~samples/s) indicate that the evaluated autoencoder can execute efficiently on the Raspberry Pi 5 under the benchmark conditions. 
 
 Local training time per communication round scales with the onboard data configuration: for \textit{client\_2} (253 samples), the local update requires $0.314$~s for FedAvg and $0.358$~s for FedProx; \textit{client\_4} (612 samples) requires $0.443$~s and $0.523$~s; and \textit{client\_6} (993 samples) requires $0.555$~s and $0.688$~s. The proximal regularization in FedProx incurs a modest computational overhead ($\approx 14-24\%$) due to the Euclidean penalty term, but remains well under one second per round across all evaluated volume tiers.
 
-The communication payload was estimated from the model parameter size (7,409 Float32 parameters), assuming that each parameter is transmitted as a 32-bit floating-point value. The resulting payload corresponds to $29.64$~KB down and $29.64$~KB up ($59.27$~KB bidirectional model payload per round). Over the maximum training budget of 200 communication rounds, the estimated cumulative model payload totals $11.85$~MB. This estimate reflects the model parameters exchanged between the server and client and does not account for transport headers, TLS, gRPC framing, or Flower protocol overheads. Even with protocol encapsulation, this payload remains orders of magnitude smaller than continuous streaming of raw high-frequency sensor telemetry to a centralized cloud repository~\cite{braun2025which}.
+The communication payload was estimated from the model parameter size (7,409 Float32 parameters), considering that each parameter is transmitted as a 32-bit floating-point value. The resulting payload corresponds to $29.64$~KB down and $29.64$~KB up ($59.27$~KB bidirectional model payload per round). Over the maximum training budget of 200 communication rounds, the estimated cumulative model payload totals $11.85$~MB. This estimative does not account for transport headers, TLS, gRPC framing, or Flower protocol overheads. Even with protocol encapsulation, this payload remains orders of magnitude smaller than continuous streaming of raw high-frequency sensor telemetry to a centralized cloud repository~\cite{braun2025which}.
 
 
 \section{Conclusion}
