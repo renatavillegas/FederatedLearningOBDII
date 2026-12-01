@@ -1,0 +1,113 @@
+7.3. Introduction — três ideias de melhoria
+A introdução já apresenta os elementos essenciais: dados veiculares, limitações da centralização, aprendizado federado e objetivo do trabalho. O principal problema é a repetição de ideias e a falta de uma motivação mais específica para os experimentos realizados.
+1. Reduzir a repetição e construir uma sequência lógica
+Os dois primeiros parágrafos apresentam argumentos muito semelhantes:
+- O primeiro menciona o crescimento dos dados veiculares e os problemas da aprendizagem centralizada.
+- O segundo retoma o crescimento dos dados, a heterogeneidade dos veículos e o aprendizado federado como solução.
+Em vez de apresentar essas ideias separadamente, eu organizaria a introdução em uma sequência:
+1. Contexto: crescimento da disponibilidade de dados OBD-II e potencial para detecção de anomalias.
+2. Problema: diferenças entre veículos, dificuldade de obter dados representativos e limitações de centralizar os registros.
+3. Motivação: aprendizado federado como alternativa para treinamento colaborativo sem transferência dos dados locais.
+4. Questão de pesquisa: avaliar se essa abordagem mantém desempenho adequado diante de diferentes distribuições de dados e quando um cliente físico participa do treinamento.
+Isso tornaria a introdução mais direta e evitaria repetir a justificativa para utilizar FL.
+2. Explicitar melhor a lacuna que o trabalho pretende investigar
+Atualmente, o texto apresenta o aprendizado federado como uma solução promissora, mas não deixa suficientemente claro qual problema específico ainda precisa ser investigado.
+
+Eu destacaria três questões:
+- Como o desempenho de um autoencoder treinado por aprendizado federado se compara ao treinamento local e centralizado?
+- Como a diferença no volume de dados entre clientes afeta o desempenho, e qual é o efeito da utilização do FedProx nesse cenário?
+- Um dispositivo físico de baixo custo, como o Raspberry Pi 5, consegue participar efetivamente do treinamento federado, considerando o custo computacional?
+Essa formulação conecta diretamente a motivação às experiências realizadas. Também evita sugerir que o trabalho pretende resolver todos os problemas de aprendizado federado em sistemas automotivos.
+3. Tornar as contribuições mais específicas e alinhar o abstract à introdução
+As contribuições atuais estão corretas em termos gerais, mas algumas expressões poderiam ser mais precisas.
+
+Por exemplo, a primeira contribuição poderia explicitar que a comparação entre métodos inclui:
+- Centralized, Local e FedAvg no cenário IID;
+- Centralized, Local, FedAvg e FedProx no cenário de quantidade heterogênea de dados.
+A segunda contribuição deveria enfatizar que o Raspberry Pi 5 é um cliente físico do sistema federado, e não apenas um dispositivo utilizado para executar inferência.
+
+A terceira poderia mencionar explicitamente a avaliação do custo de treinamento local e da inferência em diferentes volumes de dados.
+
+Eu também evitaria expressões como inference stability e real-time execution feasibility no abstract, pois os experimentos não demonstram necessariamente estabilidade de inferência nem viabilidade de todo o pipeline automotivo em tempo real.
+
+8.1. Automotive OBD-II Anomaly Detection — três ideias de melhoria
+Essa subseção tem uma função diferente da introdução: apresentar o contexto técnico necessário para entender os dados OBD-II e o problema de detecção de anomalias. Atualmente, ela é curta e mistura informações sobre diagnóstico, detecção de falhas e manutenção preditiva.
+1. Explicar melhor o funcionamento e as limitações do OBD-II
+O primeiro parágrafo apresenta o protocolo, mas poderia explicar de maneira mais precisa como os dados são acessados.
+
+Sugiro abordar:
+- O OBD-II como padrão de diagnóstico veicular.
+- O conector de diagnóstico (DLC — Data Link Connector), utilizado para acessar os dados.
+- Os parâmetros disponíveis, como RPM, velocidade do veículo, temperatura do líquido de arrefecimento e posição do acelerador.
+- A dependência da disponibilidade dos parâmetros em relação ao veículo, fabricante e sistema monitorado.
+Um ponto importante: evite dar a entender que todos os veículos disponibilizam exatamente os mesmos sensores e parâmetros. A disponibilidade pode variar entre veículos.
+
+Também existe um erro de nomenclatura no texto atual: está escrito DCL, mas o correto é DLC.
+2. Diferenciar DTC, detecção de anomalias e diagnóstico de falhas
+Este é, na minha opinião, o ponto conceitual mais importante da subseção.
+
+O texto atual afirma:
+However, this alert happens only after the physical degradation has occurred.
+
+Essa afirmação é muito categórica. Os DTCs são códigos gerados quando determinadas condições de monitoramento e critérios de diagnóstico são satisfeitos. Não é correto afirmar genericamente que eles só aparecem depois da degradação física.
+
+Sugiro explicar a diferença entre:
+- Diagnostic Trouble Codes (DTCs): códigos associados à identificação de condições diagnosticadas pelo sistema do veículo.
+- Anomaly detection: identificação de padrões que se desviam do comportamento aprendido como normal.
+- Fault diagnosis: identificação ou classificação de uma falha específica.
+Essa distinção é importante porque seu trabalho utiliza um autoencoder para identificar desvios nos dados, mas não procura identificar qual componente está defeituoso ou qual é a causa física da anomalia.
+
+Assim, o artigo fica conceitualmente mais consistente ao tratar o objetivo como anomaly detection, e não como diagnóstico de falhas ou manutenção preditiva.
+3. Relacionar as características dos dados automotivos à escolha de aprendizado não supervisionado
+O último parágrafo já menciona características relevantes: ruído, relações não lineares, condições ambientais, temperatura de operação e diferenças entre veículos.
+
+Entretanto, falta conectar essas dificuldades à abordagem adotada no trabalho.
+
+Eu desenvolveria três argumentos:
+- Variabilidade operacional: os valores dos sensores dependem das condições de funcionamento do veículo, como velocidade, carga do motor e temperatura.
+- Heterogeneidade entre veículos: veículos diferentes podem apresentar padrões normais distintos, dificultando a definição de um único comportamento de referência.
+- Disponibilidade limitada de falhas reais rotuladas: falhas físicas podem ser difíceis de reproduzir e coletar em condições controladas, tornando abordagens que dependem exclusivamente de exemplos rotulados menos práticas.
+A partir disso, você pode introduzir naturalmente o aprendizado não supervisionado: um modelo treinado com dados representativos do funcionamento normal pode aprender padrões de referência e sinalizar observações com erros de reconstrução elevados.
+
+É importante, porém, não afirmar que o autoencoder necessariamente detectará toda anomalia. Ele identifica desvios em relação aos padrões que aprendeu, e algumas anomalias podem ser reconstruídas com erros relativamente baixos.
+
+Minha prioridade de revisão
+Seção	Prioridade	Motivo
+Introduction	Alta	Melhorar a motivação e explicitar a lacuna de pesquisa
+Automotive OBD-II Anomaly Detection	Alta	Corrigir a distinção entre DTC, anomalia e falha
+Introduction	Média	Reduzir repetições e alinhar as contribuições
+Automotive OBD-II Anomaly Detection	Média	Aprofundar o contexto técnico do OBD-II
+
+Minha recomendação: não aumentaria muito o tamanho dessas seções. A introdução pode ganhar clareza com reorganização, enquanto a subseção OBD-II precisa principalmente de maior precisão conceitual. O aprofundamento mais importante é explicar por que a variabilidade dos dados automotivos e a dificuldade de obter falhas reais rotuladas tornam a detecção não supervisionada uma abordagem relevante para o problema estudado.
+
+
+8.3. Federated Learning
+A subseção apresenta corretamente os fundamentos de FL, FedAvg e FedProx.
+
+Mas há um problema na descrição de FedAvg.
+
+Você apresenta uma equação para a função objetivo global ponderada:
+\[
+\min_w f(w)=\sum_{k=1}^{K}\frac{n_k}{n}F_k(w)
+\]
+
+Essa formulação é adequada para definir a função objetivo.
+
+Depois, você apresenta a agregação dos parâmetros:
+\[
+w_{t+1}=\sum_{k=1}^{K}\frac{n_k}{n}w_{t+1}^{k}
+\]
+
+Essa segunda expressão descreve a agregação ponderada dos modelos locais.
+
+Eu explicaria a diferença entre a função objetivo e o procedimento de agregação, pois a subseção atualmente mistura os dois conceitos.
+
+A subseção não precisa se estender muito. Ela precisa explicar:
+- O que é FL.
+- O papel dos clientes.
+- O papel do servidor.
+- FedAvg.
+- FedProx.
+- O problema da heterogeneidade.
+O detalhamento específico da implementação pertence ao Experimental Setup.
+

@@ -16,7 +16,7 @@
      
 \sloppy
 
-\title{Federated learning for anomaly analysis in OBD-II sensor statistics and evaluation in edge devices}
+\title{Federated Learning for OBD-II Anomaly Detection: Performance and Edge Computing Evaluation}
 
 \author{Renata Raffaine Villegas\inst{1}}
 
@@ -32,7 +32,8 @@
 \maketitle
 
 \begin{abstract}
-This work studies the use of federated learning for anomaly detection in automotive OBD-II sensor data. It uses an autoencoder to train the normal data. The model performance is compared between a client local training, a centralized training, and FedAvg under balanced data distribution (IID), while FedAvg and FedProx are evaluated under a non-IID scenario. The experimental environment has six clients, in which five are simulated nodes and one is physical edge node running on a Raspberry Pi 5. The anomaly detection capability, computational and communication costs on the embedded device are compared to demonstrate how different local volumes affect training time and inference stability. A centralized supervised classifier is also included as a reference. The results provide guidelines on the \textit{trade-offs} between anomaly detection, operational threshold sensitivity, and real-time execution feasibility in automotive edge computing.
+This work studies the use of federated learning for anomaly detection in automotive OBD-II sensor data. It uses an autoencoder to train the normal data. The model performance is compared between a client local training, a centralized training, and FedAvg under balanced data distribution (IID), while FedAvg and FedProx are evaluated under a non-IID scenario. The experimental environment has six clients, in which five are simulated nodes and one is physical edge node running on a Raspberry Pi 5. The anomaly detection capability, computational and communication costs on the embedded device are compared to demonstrate how different local volumes affect training time and performance. A centralized supervised classifier is also included as a reference. The results show that the federated learning had a comparable performance to the centralized model in most of the cases, and FedProx shows a modest improvement over FedAvg on the non-IID scenario. The results on the RaspberryPi demonstrate the execution of local federated training on a physical edge device and characterize its computational demands. This can provide 
+ guidelines on the \textit{trade-offs} between anomaly detection, operational threshold sensitivity, and real-time execution feasibility in automotive edge computing.
 \end{abstract}
      
 
