@@ -53,6 +53,28 @@ The major contributions of this work are:
 	\item An analysis of the computational costs of local training on the Raspberry Pi under different local data-volume conditions.
 \end{itemize}
 
+% =========================================================================
+% SUGESTÃO DE REESTRUTURAÇÃO DA INTRODUÇÃO (conforme comments.txt - Parte 1):
+% =========================================================================
+% The widespread integration of On-Board Diagnostics (OBD-II) interfaces and automotive sensors has expanded the availability of high-dimensional telemetry data, creating opportunities for data-driven vehicle health monitoring and anomaly detection. However, practical deployment in commercial fleets faces critical challenges: vehicle driving profiles and sensor baselines vary significantly across models, representative physical fault observations are scarce and costly to label, and transmitting continuous high-frequency telemetry to a centralized repository raises severe privacy concerns, bandwidth bottlenecks, and scalability limitations.
+% 
+% Federated Learning (FL) has emerged as a compelling decentralized paradigm, enabling distributed vehicles to collaboratively optimize a shared machine learning model without transferring raw sensor measurements. While FL is widely studied in vision and mobile applications, its application to unsupervised vehicular anomaly detection remains open to several empirical questions:
+% \begin{enumerate}
+%     \item How does an unsupervised autoencoder trained via federated learning compare against isolated local training and centralized baselines under strict vehicle-level holdout conditions?
+%     \item How does local sample-volume heterogeneity (\textit{quantity skew}) affect federated convergence, and to what extent does proximal regularization (FedProx) mitigate client drift?
+%     \item Can a low-cost, resource-constrained physical edge node—such as a Raspberry Pi 5—participate as an active training client in the federated loop within realistic computational budgets?
+% \end{enumerate}
+% 
+% To address these questions, this work investigates unsupervised anomaly detection across six client cohorts using an undercomplete dense autoencoder trained strictly on nominal real-vehicle sensor data. We systematically evaluate centralized, local, and federated optimization (FedAvg and FedProx) under both balanced (IID) and quantity-skew (non-IID) data distributions, incorporating a physical Raspberry Pi 5 as an active embedded federated client.
+% 
+% The major contributions of this work are:
+% \begin{itemize}
+%     \item A comparative evaluation of Centralized, Local, and FedAvg methods under balanced IID data, and Centralized, Local, FedAvg, and FedProx ($\mu=0.1$) under quantity-skew data heterogeneity, benchmarked against a centralized supervised reference upper bound.
+%     \item An empirical deployment of a physical Raspberry Pi 5 operating as an active federated training client and edge inference node under diverse vehicle data allocations.
+%     \item An analysis of local training execution costs across varying local data configurations, accompanied by measured inference latency, processing throughput, and estimated model parameter communication payloads.
+% \end{itemize}
+% =========================================================================
+
 
 The work is divided as follows: First, Section~\ref{sec:RelatedWork} shows recent advances in vehicular machine learning, federated learning, and edge computing. An introduction of the conceptual background on OBD-II telemetry, unsupervised autoencoders, and federated learning is presented on \ref{sec:Background}. Section~\ref{sec:ExperimentalSetup} details the experimental setup, including the dataset, the data partitioning, the model architecture, the Raspberry Pi experiment, and the evaluated metrics. Section~\ref{sec:Results} presents and discusses the metrics of the experiments on the simulated clients and physical edge clients. Finally, Section~\ref{sec:Conclusion} concludes the paper and discuss directions for future research.
 
@@ -98,13 +120,12 @@ Despite advances in machine learning models, anomaly detection in automotive OBD
 % 
 
 % =========================================================================
-% SUGESTÃO PARA: 2.1 Automotive OBD-II Anomaly Detection (2-3 parágrafos)
+% SUGESTÃO PARA: 2.1 Automotive OBD-II Anomaly Detection (Resumida em 2 parágrafos)
 % =========================================================================
-% Modern vehicles integrate dozens of Electronic Control Units (ECUs) interconnected through internal communication buses, most notably the Controller Area Network (CAN). To standardize vehicle diagnostics, emissions compliance, and powertrain monitoring, regulatory frameworks established the On-Board Diagnostics II (OBD-II) protocol (SAE J1979 / ISO 15031). Accessible through a standardized Data Link Connector (DLC), the OBD-II interface exposes Parameter IDs (PIDs) that provide real-time readings from engine and chassis sensors, including engine rotational speed (RPM), vehicle speed, intake manifold pressure, coolant temperature, mass air flow (MAF), throttle position, and short/long-term fuel trims.
+% The On-Board Diagnostics II (OBD-II) protocol standardizes diagnostic interfaces and message formats across Electronic Control Units (ECUs), allowing external nodes to query Parameter IDs (PIDs) through a Data Link Connector (DLC). PIDs expose real-time powertrain measurements such as engine rotational speed (RPM), vehicle speed, coolant temperature, intake air flow, and fuel trims, though the exact subset of supported parameters varies across vehicle manufacturers and models. While ECUs use predefined rule-based thresholds to trigger Diagnostic Trouble Codes (DTCs) when specific monitoring criteria are satisfied, DTCs provide discrete event notifications rather than continuous health tracking. In this context, data-driven \textit{anomaly detection} differs from traditional \textit{fault diagnosis}: rather than isolating and classifying a specific defective component, it identifies multivariate statistical deviations from learned nominal operating behavior without requiring prior knowledge of specific fault signatures~\cite{michailidis2025review}.
 % 
-% Traditionally, vehicular fault detection has relied on predefined threshold rules that trigger Diagnostic Trouble Codes (DTCs) when a sensor reading falls outside strict operational tolerances. However, static DTCs typically trigger only after severe or persistent physical degradation has occurred, failing to capture subtle, early-stage component wear or intermittent anomalies caused by sensor drift. To address this limitation, machine learning techniques have been increasingly applied to continuous OBD-II telemetry streams~\cite{michailidis2025review}. By analyzing multivariate correlations across powertrain signals, data-driven approaches enable predictive maintenance, driver behavior analysis, and early anomaly detection before catastrophic component failure occurs~\cite{braun2025which}.
-% 
-% Despite its effectiveness, anomaly detection in automotive OBD-II streams poses distinct technical challenges. Sensor signals are inherently noisy, highly non-linear, and strongly dependent on ambient conditions, engine operating temperature, and dynamic driving patterns. Furthermore, physical fault data in production vehicle fleets are exceedingly scarce and hazardous to produce intentionally, rendering continuous unsupervised anomaly detection on nominal sensor streams the primary practical pathway for onboard vehicle health monitoring.
+% Detecting anomalies in continuous OBD-II streams poses distinct technical challenges. Automotive telemetry exhibits pronounced non-linear variability driven by engine load, ambient conditions, and driving profiles, while baseline sensor values naturally differ across individual vehicles. Furthermore, acquiring representative, exhaustively labeled datasets of physical vehicle faults is hazardous, costly, and unfeasible across production fleets. These operational characteristics motivate the adoption of unsupervised learning: by training models exclusively on nominal operating data, the system learns multi-sensor correlations of normal driving states and flags abnormal conditions via elevated reconstruction error, without relying on historical fault labels during training~\cite{braun2025which}.
+% =========================================================================
 
 \subsection{Unsupervised Learning and Autoencoders}
 \label{subsec:Autoencoder}
@@ -160,12 +181,16 @@ Where $(\hat{x}')$ is the reconstruction produced by the autoencoder. Higher sco
 Federated Learning (FL) is a distributed machine learning technique that uses multiple decentralized clients to collaboratively optimize and train a shared global model without sharing their training data ~\cite{mcmahan2017communication}. Flower ~\cite{beutel2020flower} is a friendly federated learning framework in which the central server coordinates the client participation, the communication rounds, and aggregates the model parameters.
 
 The most common aggregation method is the Federated Averaging (FedAvg) algorithm~\cite{mcmahan2017communication}. In this algorithm, it is used the weighted average of local empirical losses as described by the following equation.
+% --- Sugestão pontual (conforme comments.txt - diferenciar objetivo global de agregação):
+% The federation aims to solve a global optimization objective defined as the weighted sum of local empirical losses:
 \begin{align}
 	\min_{w \in \mathbb{R}^P} f(w) &= \sum_{k=1}^K \frac{n_k}{n} F_k(w), \quad \text{where} \quad F_k(w) = \frac{1}{n_k} \sum_{i=1}^{n_k} \ell(w; x_i)
 	\end{align}
 Where $n_k$ is the number of local training samples at client $k$, $n = \sum_k n_k$ is the total number of samples across all clients, and $\ell(w; x_i)$ is the local loss.
 
  In each communication round $t$, the central server sends the current global parameters $w^t$ to the participating clients. Each client $k$ performs $E$ epochs of local training, updating its local model to $w_k^{t+1}$. The server then collects the local parameter updates and computes the aggregated global model:
+% --- Sugestão pontual (indicar que este é o passo de agregação de parâmetros do FedAvg):
+% The server then executes the parameter aggregation step of the Federated Averaging (FedAvg) algorithm~\cite{mcmahan2017communication}:
 \begin{align}
 	w^{t+1} &= \sum_{k=1}^K \frac{n_k}{n} w_k^{t+1}
 \end{align}
@@ -175,28 +200,6 @@ When the data distribution between the clients are Independent and Identically D
 	\min_{w} h_k(w; w^t) &= F_k(w) + \frac{\mu}{2} \|w - w^t\|^2
 	\end{align}
 where $\mu \ge 0$ is a proximal penalty parameter. The quadratic term penalizes large deviations between the local model parameters $w$ and the global parameters $w^t$ shared by the server in that round, stabilizing convergence under heterogeneous local sample volumes~\cite{barbosa2025practical,oliveira2025data}. 
-
-%Falar brevemente da estrutura cliente-servidor e das principais técnicas de agregação (com mais foco nas que são usadas.). Apresente as fórmulas usnado align, mas não precisa aprofundar muito. - 3 a 4 parágrafos com as fórmulas. Falar brevemente sobre IID e non IID. 
-
-% =========================================================================
-% SUGESTÃO PARA: 2.3 Federated Learning (3-4 parágrafos com fórmulas align)
-% =========================================================================
-% Federated Learning (FL) is a distributed machine learning paradigm that enables multiple decentralized clients to collaboratively optimize a shared global model while retaining all training data locally~\cite{mcmahan2017communication}. Under a client-server architecture, a central orchestrator—such as the Flower SuperLink~\cite{beutel2020flower}—coordinates the communication rounds, synchronizes client participation, and aggregates model parameters, eliminating the requirement to stream massive or sensitive raw telemetry over wide-area networks.
-% 
-% In the canonical Federated Averaging (FedAvg) algorithm~\cite{mcmahan2017communication}, a federation of $K$ clients seeks to minimize a global objective function defined as the weighted average of local empirical losses:
-% \begin{align}
-% \min_{w \in \mathbb{R}^P} f(w) &= \sum_{k=1}^K \frac{n_k}{n} F_k(w), \quad \text{where} \quad F_k(w) = \frac{1}{n_k} \sum_{i=1}^{n_k} \ell(w; x_i)
-% \end{align}
-% where $n_k$ is the number of local training samples at client $k$, $n = \sum_k n_k$ is the total number of samples across all clients, and $\ell(w; x_i)$ is the local loss. In each communication round $t$, the central server broadcasts the current global parameters $w^t$ to participating clients. Each client $k$ performs $E$ epochs of local Stochastic Gradient Descent (SGD), updating its local model to $w_k^{t+1}$. The server then collects the local parameter updates and computes the aggregated global model:
-% \begin{align}
-% w^{t+1} &= \sum_{k=1}^K \frac{n_k}{n} w_k^{t+1}
-% \end{align}
-% 
-% While FedAvg converges efficiently when client data distributions are Independent and Identically Distributed (IID), vehicular fleets inherently exhibit severe statistical heterogeneity (non-IID data), including quantity skew (unequal sample volumes) and feature distribution skew across vehicles~\cite{kairouz2021advances,sousa2023entropy}. Under non-IID conditions, local client updates drift toward individual local minima rather than the global optimum (\textit{client drift}). To mitigate this divergence, the Federated Proximal (FedProx) algorithm~\cite{li2020federated} introduces a proximal regularization term to each client's local optimization objective:
-% \begin{align}
-% \min_{w} h_k(w; w^t) &= F_k(w) + \frac{\mu}{2} \|w - w^t\|^2
-% \end{align}
-% where $\mu \ge 0$ is a proximal penalty parameter. The quadratic term penalizes large deviations between the local model parameters $w$ and the global parameters $w^t$ broadcasted by the server in that round, stabilizing convergence under heterogeneous local sample volumes and irregular client compute capacities~\cite{barbosa2025practical,oliveira2025data}. 
 
 \section{Experimental Setup}
 \label{sec:ExperimentalSetup}
