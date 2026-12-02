@@ -472,17 +472,17 @@ The anomaly detection performance was examined at the client level to investigat
 
  Figure~\ref{fig:per_client_performance} shows the advantage of federated learning data-constrained partitions. In Client 2, which holds 253 training samples and includes a vehicle with different sensor data, the isolated local training underfits. In contrast, both FedAvg and FedProx performance was not fully impacted because the other clients could transfer the learning.
 
-\subsection{Raspberry Pi Edge Benchmark: Detection and Computational Performance}
+\subsection{Raspberry Pi Edge Experiment}
 \label{subsec:RaspberryEdge}
 
 To evaluate model behavior when deployed on embedded edge hardware across diverse vehicle partitions, the physical Raspberry Pi 5 node (Quad-core ARM Cortex-A76 @ 2.4~GHz, 8~GB RAM) was evaluated under the quantity-skew distribution for three representative client splits: Client~2 (253 training samples), Client~4 (612 samples), and Client~6 (993 samples). Since the selected partitions also differ in vehicle composition, the experiments characterize the detection efficacy and computational cost under different local data configurations rather than isolating the effect of sample count alone.
 
-Table~\ref{tab:raspberry_benchmarks} summarizes both the anomaly detection performance (at the conservative P-99 decision threshold) and the computational benchmark metrics measured directly on the physical edge hardware.
+Table~\ref{tab:raspberry_benchmarks} summarizes both the anomaly detection performance (at the conservative P-99 decision threshold) and the computational benchmark metrics measured directly on the physical edge hardware. The estimated model payload is $50.27 KB$ per round.
 
 \begin{table*}[t]
 	\tiny
 	\centering
-	\caption{Anomaly detection performance (P-99 threshold) and computational execution benchmarks on the physical Raspberry Pi 5 edge client across local data configurations. Estimated bidirectional model parameter payload is $59.27$~KB per round ($11.85$~MB cumulative across 200 rounds).}
+	\caption{Anomaly detection performance (P-99 threshold) and computational execution benchmarks on the physical Raspberry Pi 5 edge client across local data configurations.}
 	\label{tab:raspberry_benchmarks}
 	\begin{tabular}{llcccccccccc}
 		\toprule
