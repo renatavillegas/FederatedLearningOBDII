@@ -282,25 +282,9 @@ Table~\ref{tab:experimental_scenarios} summarizes the experimental configuration
 \label{subsec:evaluation_metrics}
 The reconstruction error was used as the anomaly score, with higher values indicating a greater deviation from the learned normal operating patterns. A sample was classified as anomalous when its reconstruction error exceeded a predefined threshold ($\tau$). To calibrate this threshold without using labeled anomalous samples, the 95th and 99th percentiles of the reconstruction errors obtained from normal real-vehicle validation samples were considered. These configurations are referred to as the p95 and p99 thresholds, respectively. These thresholds were calibrated using the validation data and applied unchanged to the corresponding test sets.
 
-The predicted class was compared with the ground-truth label, considering anomalous samples as the positive class. Accuracy, precision, recall, F1-score, and false positive rate (FPR) were used on evaluation. Accuracy measures the proportion of correctly classified samples, while precision describes the proportion of samples classified as anomalous that are actually anomalous. Recall measures the proportion of actual anomalies correctly identified by the model. The F1-score is the harmonic mean of precision and recall. The FPR quantifies the proportion of normal samples incorrectly classified as anomalous. These metrics were computed as follows:
+The predicted class was compared with the ground-truth label, considering anomalous samples as the positive class. Anomaly detection was evaluated using Accuracy, Precision ($TP / (TP+FP)$), Recall ($TP / (TP+FN)$), F1-score ($2 \cdot \frac{\text{Precision} \cdot \text{Recall}}{\text{Precision} + \text{Recall}}$), and False Positive Rate ($\text{FPR} = FP / (FP+TN)$), where $TP$, $TN$, $FP$, and $FN$ represent true positives, true negatives, false positives, and false negatives, respectively. These metrics were calculated for both the P-95 and P-99 calibrated operating thresholds.
 
-\begin{align}
-	\mathrm{Accuracy} &= \frac{TP+TN}{TP+TN+FP+FN} \\
-	\mathrm{Precision} &= \frac{TP}{TP+FP} \\
-	\mathrm{Recall} &= \frac{TP}{TP+FN} \\
-	\mathrm{F1} &= 2 \cdot
-	\frac{\mathrm{Precision}\cdot\mathrm{Recall}}
-	{\mathrm{Precision}+\mathrm{Recall}} \\
-	\mathrm{FPR} &= \frac{FP}{FP+TN}
-\end{align}
-
-where TP, TN, FP, and FN are true positives, true negatives, false positives, and false negatives, respectively. These metrics were calculated for the $P-95$ and $P-99$ operating thresholds.
-
-The Average Precision (AP) and the area under the Receiver Operating Characteristic curve (ROC-AUC) were also measured. AP calculates the weighted mean of precisions achieved at each recall threshold, with the weight corresponding to the incremental change in the recall. ROC-AUC measures the trade-off between the true positive rate and the false positive rate. The corresponding Precision-Recall and ROC curves were generated using the global test set.
-
-For the Raspberry Pi experiments, computational performance was considered using local training computation time, inference latency, throughput, and communication volume.
-
-The throughput is calculated as the number of local training samples divided by the corresponding training time. These measurements were used to characterize the computational cost of executing local model updates on the physical edge device under different local data-volume conditions.
+The Average Precision (AP, equivalent to PR-AUC) and the area under the Receiver Operating Characteristic curve (ROC-AUC) were also measured to evaluate ranking performance independently of decision thresholds. AP computes the weighted mean of precisions across recall thresholds, while ROC-AUC quantifies the trade-off between the true positive rate and the false positive rate. For the Raspberry Pi experiments, computational performance was characterized using local training computation time per round, per-sample inference latency, throughput (local training samples processed per second), and estimated model communication payload.
 
 
 \section{Results}
@@ -477,25 +461,25 @@ The anomaly detection performance was examined at the client level to investigat
 
 To evaluate model behavior when deployed on embedded edge hardware across diverse vehicle partitions, the physical Raspberry Pi 5 node (Quad-core ARM Cortex-A76 @ 2.4~GHz, 8~GB RAM) was evaluated under the quantity-skew distribution for three representative client splits: Client~2 (253 training samples), Client~4 (612 samples), and Client~6 (993 samples). Since the selected partitions also differ in vehicle composition, the experiments characterize the detection efficacy and computational cost under different local data configurations rather than isolating the effect of sample count alone.
 
-Table~\ref{tab:raspberry_benchmarks} summarizes both the anomaly detection performance (at the conservative P-99 decision threshold) and the computational benchmark metrics measured directly on the physical edge hardware. The estimated model payload is $50.27 KB$ per round.
+Table~\ref{tab:raspberry_benchmarks} summarizes both the anomaly detection performance (at the conservative P-99 decision threshold) and the computational benchmark metrics measured directly on the physical edge hardware. The estimated bidirectional model parameter payload is $59.27$~KB per round ($29.64$~KB in each direction).
 
 \begin{table*}[t]
 	\tiny
 	\centering
 	\caption{Anomaly detection performance (P-99 threshold) and computational execution benchmarks on the physical Raspberry Pi 5 edge client across local data configurations.}
 	\label{tab:raspberry_benchmarks}
-	\begin{tabular}{llcccccccccc}
+	\begin{tabular}{llcccccccccccc}
 		\toprule
-		\textbf{Client} & \textbf{Method} & \textbf{Train} & \textbf{Test} & \textbf{Accuracy} & \textbf{Precision} & \textbf{Recall} & \textbf{F1-score} & \textbf{AP} & \textbf{ROC-AUC} & \textbf{Train/Rnd (s)} & \textbf{Latency (ms)} \\
+		\textbf{Client} & \textbf{Method} & \textbf{Train} & \textbf{Test} & \textbf{Accuracy} & \textbf{Precision} & \textbf{Recall} & \textbf{F1-score} & \textbf{FPR} & \textbf{AP} & \textbf{ROC-AUC} & \textbf{Train/Rnd (s)} & \textbf{Latency (ms)} \\
 		\midrule
-		\multirow{2}{*}{client\_2} & FedAvg              & 253 & 240 & 0.571 & 0.947 & 0.150 & 0.259 & 0.621 & 0.408 & 0.314 & $0.425 \pm 0.007$ \\
-		                           & FedProx ($\mu=0.1$) & 253 & 240 & 0.567 & 0.944 & 0.142 & 0.246 & 0.622 & 0.418 & 0.358 & $0.426 \pm 0.008$ \\
+		\multirow{2}{*}{client\_2} & FedAvg              & 253 & 240 & 0.571 & 0.947 & 0.150 & 0.259 & 0.008 & 0.621 & 0.408 & 0.314 & $0.425 \pm 0.007$ \\
+		                           & FedProx ($\mu=0.1$) & 253 & 240 & 0.567 & 0.944 & 0.142 & 0.246 & 0.008 & 0.622 & 0.418 & 0.358 & $0.426 \pm 0.008$ \\
 		\midrule
-		\multirow{2}{*}{client\_4} & FedAvg              & 612 & 318 & 0.579 & 0.931 & 0.170 & 0.287 & 0.673 & 0.539 & 0.443 & $0.425 \pm 0.007$ \\
-		                           & FedProx ($\mu=0.1$) & 612 & 318 & 0.560 & 0.952 & 0.126 & 0.222 & 0.648 & 0.495 & 0.523 & $0.425 \pm 0.007$ \\
+		\multirow{2}{*}{client\_4} & FedAvg              & 612 & 318 & 0.579 & 0.931 & 0.170 & 0.287 & 0.013 & 0.673 & 0.539 & 0.443 & $0.425 \pm 0.007$ \\
+		                           & FedProx ($\mu=0.1$) & 612 & 318 & 0.560 & 0.952 & 0.126 & 0.222 & 0.006 & 0.648 & 0.495 & 0.523 & $0.425 \pm 0.007$ \\
 		\midrule
-		\multirow{2}{*}{client\_6} & FedAvg              & 993 & 702 & 0.557 & 0.935 & 0.123 & 0.217 & 0.673 & 0.602 & 0.555 & $0.426 \pm 0.008$ \\
-		                           & FedProx ($\mu=0.1$) & 993 & 702 & 0.558 & 0.936 & 0.125 & 0.221 & 0.692 & 0.628 & 0.688 & $0.426 \pm 0.008$ \\
+		\multirow{2}{*}{client\_6} & FedAvg              & 993 & 702 & 0.557 & 0.935 & 0.123 & 0.217 & 0.009 & 0.673 & 0.602 & 0.555 & $0.426 \pm 0.008$ \\
+		                           & FedProx ($\mu=0.1$) & 993 & 702 & 0.558 & 0.936 & 0.125 & 0.221 & 0.009 & 0.692 & 0.628 & 0.688 & $0.426 \pm 0.008$ \\
 		\bottomrule
 	\end{tabular}
 \end{table*}
