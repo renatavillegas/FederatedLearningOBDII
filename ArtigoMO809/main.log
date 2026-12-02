@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.28 (TeX Live 2025/Debian) (preloaded format=pdflatex 2026.11.14)  2 DEC 2026 14:20
+This is pdfTeX, Version 3.141592653-2.6-1.40.28 (TeX Live 2025/Debian) (preloaded format=pdflatex 2026.11.14)  2 DEC 2026 14:52
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -425,6 +425,9 @@ File: figures/federated_architecture.png Graphic file (type png)
 Package pdftex.def Info: figures/federated_architecture.png  used on input line
  233.
 (pdftex.def)             Requested size: 213.39568pt x 114.22063pt.
+
+LaTeX Warning: `!h' float specifier changed to `!ht'.
+
 [8] [9 <./figures/federated_architecture.png>] [10]
 
 LaTeX Warning: `!h' float specifier changed to `!ht'.
@@ -458,15 +461,16 @@ Package pdftex.def Info: figures/fedprox_umap_non_iid_p95_decision.png  used on
 (pdftex.def)             Requested size: 102.429pt x 84.57425pt.
  [12 <./figures/fedavg_umap_errors_p95.png> <./figures/fedavg_umap_p95_decision
 .png> <./figures/fedprox_umap_non_iid_errors_p95.png> <./figures/fedprox_umap_n
-on_iid_p95_decision.png>] [13]
-<figures/roc_precision_recall_client_holdout_seeds_7_21_42.png, id=74, 1004.553
+on_iid_p95_decision.png>]
+<figures/roc_precision_recall_client_holdout_seeds_7_21_42.png, id=70, 1004.553
 pt x 426.393pt>
 File: figures/roc_precision_recall_client_holdout_seeds_7_21_42.png Graphic fil
 e (type png)
 <use figures/roc_precision_recall_client_holdout_seeds_7_21_42.png>
 Package pdftex.def Info: figures/roc_precision_recall_client_holdout_seeds_7_21
 _42.png  used on input line 430.
-(pdftex.def)             Requested size: 418.2537pt x 177.53535pt.
+(pdftex.def)             Requested size: 213.39568pt x 90.57315pt.
+ [13]
 <figures/client_test_operating_point_quantity_skew.png, id=75, 875.27pt x 354.9
 26pt>
 File: figures/client_test_operating_point_quantity_skew.png Graphic file (type 
@@ -480,19 +484,15 @@ File: figures/client_test_auc_quantity_skew.png Graphic file (type png)
 <use figures/client_test_auc_quantity_skew.png>
 Package pdftex.def Info: figures/client_test_auc_quantity_skew.png  used on inp
 ut line 449.
-(pdftex.def)             Requested size: 209.1301pt x 84.79945pt.
- [14 <./figures/roc_precision_recall_client_holdout_seeds_7_21_42.png> <./figur
-es/client_test_operating_point_quantity_skew.png> <./figures/client_test_auc_qu
-antity_skew.png>]
+(pdftex.def)             Requested size: 146.39043pt x 59.36179pt.
+
 Overfull \hbox (20.75706pt too wide) in paragraph at lines 471--481
  [][] 
  []
 
-
-Underfull \vbox (badness 10000) has occurred while \output is active []
-
- [15]
-(./main.bbl [16] [17]) [18] (./main.aux)
+[14 <./figures/roc_precision_recall_client_holdout_seeds_7_21_42.png> <./figure
+s/client_test_operating_point_quantity_skew.png> <./figures/client_test_auc_qua
+ntity_skew.png>] [15] (./main.bbl [16]) [17] (./main.aux)
  ***********
 LaTeX2e <2025-11-01>
 L3 programming layer <2026-01-19>
@@ -523,10 +523,10 @@ live/texmf-dist/fonts/type1/urw/helvetic/uhvb8a.pfb></usr/share/texlive/texmf-d
 ist/fonts/type1/urw/times/utmb8a.pfb></usr/share/texlive/texmf-dist/fonts/type1
 /urw/times/utmbi8a.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/times/utm
 r8a.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/times/utmri8a.pfb>
-Output written on main.pdf (18 pages, 1598826 bytes).
+Output written on main.pdf (17 pages, 1597855 bytes).
 PDF statistics:
- 175 PDF objects out of 1000 (max. 8388607)
- 100 compressed objects within 1 object stream
+ 172 PDF objects out of 1000 (max. 8388607)
+ 98 compressed objects within 1 object stream
  0 named destinations out of 1000 (max. 500000)
  41 words of extra memory for PDF output out of 10000 (max. 10000000)
 
