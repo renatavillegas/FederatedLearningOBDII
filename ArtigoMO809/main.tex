@@ -169,47 +169,27 @@ It is important to notice that the dataset presents a strong association between
 
 For the centralized experiments, the dataset was divided into training, validation, and test sets, using target proportions of 70\%, 15\%, and 15\%, respectively. All records from a given real vehicle remained in the same partition. In contrast, the synthetic data pools were partitioned according to the anomaly label, since no vehicle or generation identifiers were available to identify the records.
 
-For the Federated Learning experiments, the data was partitioned to cover the  Independent and Identically Distributed (IID) and non-IID distribution. As the dataset does not give information about the real vehicles' model and characteristics, the IID distribution was considered as the balanced distribution of normal real-vehicle training samples across the six clients. Table \ref{tab:IID-distribution} shows the data distribution on IID scenario.
+For the Federated Learning experiments, the data was partitioned to cover both Independent and Identically Distributed (IID) and non-IID distributions. As the dataset does not provide metadata regarding specific vehicle models and engine specifications, the IID distribution was constructed by balancing normal real-vehicle training samples across the six clients. The non-IID scenario was designed to introduce volume heterogeneity, partitioning data using relative weights of $[1, 1, 2, 2, 4, 4]$ (proportional targets of $1/14$, $1/14$, $2/14$, $2/14$, $4/14$, and $4/14$ of the total training records, respectively). Table~\ref{tab:data_distribution} presents the client-level data partitioning for both the IID and non-IID scenarios.
 
-\begin{table}[h!]
-	\centering
-	\caption{IID Data distribution.}
-	\label{tab:IID-distribution}
-	\tiny
-	\resizebox{\columnwidth}{!}{%
-\begin{tabular}{|c|c|c|c|}
-	\hline
-	\textbf{Client} & \textbf{Vehicles in training} & \textbf{Training Samples} & \textbf{Test Samples}                 \\ \hline
-	client\_1        & 5                             & 602                       & 178 normal / 178 anomaly (356 total) \\ \hline
-	client\_2        & 5                             & 765                       & 100 normal / 100 anomaly (200 total)  \\ \hline
-	client\_3        & 5                             & 746                       & 168 normal / 168 anomaly (336 total) \\ \hline
-	client\_4        & 4                             & 616                       & 190 normal / 190 anomaly (380 total) \\ \hline
-	client\_5        & 4                             & 631                       & 137 normal / 137 anomaly (274 total) \\ \hline
-	client\_6        & 4                             & 642                       & 157 normal / 157 anomaly (314 total) \\ \hline
-\end{tabular}%
-}
-\end{table}
-
-The non-IID scenario was designed to introduce differences in the amount of local training data available to each client. The data was split using weights of ([1,1,2,2,4,4]), defining proportional targets of (1/14), (1/14), (2/14), (2/14), (4/14), and (4/14) of the total training samples for each client, respectively. Table \ref{tab:non-IID-Distribution} shows the data distribution on non-IID scenario.
-
-\begin{table}[h!]
+\begin{table*}[t]
 	\centering
 	\tiny
-	\caption{Non-IID Data distribution.}
-	\label{tab:non-IID-Distribution}
-	\resizebox{\columnwidth}{!}{%
-		\begin{tabular}{|c|c|c|c|c|}
-			\hline
-			\textbf{Client} & \textbf{Weight} & \textbf{Vehicles in training} & \textbf{Training samples} & \textbf{Test Samples}                \\ \hline
-			client\_1       & 1.0             & 2                             & 216                      & 165 normal / 165 anomaly (330 total) \\ \hline
-			client\_2       & 1.0             & 2                             & 253                      & 120 normal / 120 anomaly (240 total) \\ \hline
-			client\_3       & 2.0             & 4                             & 643                      & 130 normal / 130 anomaly (260 total) \\ \hline
-			client\_4       & 2.0             & 4                             & 612                      & 159 normal / 159 anomaly (318 total) \\ \hline
-			client\_5       & 4.0             & 6                             & 971                      & 365 normal / 365 anomaly (730 total) \\ \hline
-			client\_6       & 4.0             & 6                             & 993                      & 351 normal / 351 anomaly (702 total) \\ \hline
-		\end{tabular}%
-	}
-\end{table}
+	\caption{Client data partitioning across the IID and non-IID (quantity-skew) scenarios.}
+	\label{tab:data_distribution}
+	\begin{tabular}{l|ccc|cccc}
+		\toprule
+		\multirow{2}{*}{\textbf{Client}} & \multicolumn{3}{c|}{\textbf{IID Scenario}} & \multicolumn{4}{c}{\textbf{Non-IID Scenario (Quantity-skew)}} \\
+		& \textbf{Vehicles} & \textbf{Train Samples} & \textbf{Test Samples} & \textbf{Weight} & \textbf{Vehicles} & \textbf{Train Samples} & \textbf{Test Samples} \\
+		\midrule
+		client\_1 & 5 & 602 & 178 norm / 178 anom (356 total) & 1.0 & 2 & 216 & 165 norm / 165 anom (330 total) \\
+		client\_2 & 5 & 765 & 100 norm / 100 anom (200 total) & 1.0 & 2 & 253 & 120 norm / 120 anom (240 total) \\
+		client\_3 & 5 & 746 & 168 norm / 168 anom (336 total) & 2.0 & 4 & 643 & 130 norm / 130 anom (260 total) \\
+		client\_4 & 4 & 616 & 190 norm / 190 anom (380 total) & 2.0 & 4 & 612 & 159 norm / 159 anom (318 total) \\
+		client\_5 & 4 & 631 & 137 norm / 137 anom (274 total) & 4.0 & 6 & 971 & 365 norm / 365 anom (730 total) \\
+		client\_6 & 4 & 642 & 157 norm / 157 anom (314 total) & 4.0 & 6 & 993 & 351 norm / 351 anom (702 total) \\
+		\bottomrule
+	\end{tabular}
+\end{table*}
 
 In both scenarios, records from the same real vehicle were kept together to preserve vehicle-level data integrity. First, complete vehicle groups were assigned to the six clients according to the corresponding allocation strategy. Then, each client's vehicle groups were divided into local training, validation, and test subsets. One vehicle per client was reserved for testing. For clients assigned at least four vehicles, one additional vehicle was reserved for validation, while the remaining vehicles were used for local training. 
 
@@ -492,58 +472,37 @@ The anomaly detection performance was examined at the client level to investigat
 
  Figure~\ref{fig:per_client_performance} shows the advantage of federated learning data-constrained partitions. In Client 2, which holds 253 training samples and includes a vehicle with different sensor data, the isolated local training underfits. In contrast, both FedAvg and FedProx performance was not fully impacted because the other clients could transfer the learning.
 
-\subsection{Raspberry Pi Detection Results}
-\label{subsec:RaspberryDetection}
+\subsection{Raspberry Pi Edge Benchmark: Detection and Computational Performance}
+\label{subsec:RaspberryEdge}
 
-To evaluate model behavior when deployed on embedded edge hardware across diverse vehicle partitions, the physical Raspberry Pi 5 node (Quad-core ARM Cortex-A76 @ 2.4~GHz, 8~GB RAM) was evaluated under the quantity-skew distribution for three representative client splits: Client~2 (253 training samples), Client~4 (612 samples), and Client~6 (993 samples). 
+To evaluate model behavior when deployed on embedded edge hardware across diverse vehicle partitions, the physical Raspberry Pi 5 node (Quad-core ARM Cortex-A76 @ 2.4~GHz, 8~GB RAM) was evaluated under the quantity-skew distribution for three representative client splits: Client~2 (253 training samples), Client~4 (612 samples), and Client~6 (993 samples). Since the selected partitions also differ in vehicle composition, the experiments characterize the detection efficacy and computational cost under different local data configurations rather than isolating the effect of sample count alone.
 
-Table~\ref{tab:raspberry_volume_detection} shows the anomaly detection performance evaluated on each edge client at the P-99 decision threshold. Across all three clients, precision remains consistently high ($> 93\%$) and false-positive rates remain suppressed below $2\%$. However, the detection metrics exhibited high variation across the clients. In particular, Client~2 had an AP of $0.621$ for FedAvg and $0.622$ for FedProx, and an ROC-AUC of $0.408$ and $0.418$, respectively. This divergent behavior occurs because Client~2's test split contains a real vehicle whose baseline nominal sensor readings differ from the pooled validation distribution. Consequently, normal records from this vehicle produce higher reconstruction errors that invert the lower-threshold ranking of the ROC curve, while anomalies continue to generate the largest reconstruction errors, preserving an AP above $0.62$. This result illustrate that the  performance can vary across vehicle models and driving profiles, and indicates that this client represents a challenging vehicle-level partition rather than the expected behavior of all vehicular clients.
+Table~\ref{tab:raspberry_benchmarks} summarizes both the anomaly detection performance (at the conservative P-99 decision threshold) and the computational benchmark metrics measured directly on the physical edge hardware.
 
 \begin{table*}[t]
 	\tiny
 	\centering
-	\caption{Anomaly detection performance per-client evaluated on the physical Raspberry Pi 5 edge client (P-99 threshold).}
-	\label{tab:raspberry_volume_detection}
-\begin{tabular}{@{}llccccccc@{}}
-	\toprule
-	\textbf{Raspberry client}  & \textbf{Method}     & \textbf{Test Samples} & \textbf{Accuracy} & \textbf{Precision} & \textbf{Recall} & \textbf{F1-score} & \textbf{AP} & \textbf{ROC-AUC} \\ \midrule
-	\multirow{2}{*}{client\_2} & FedAvg              & 240                   & 0.571             & 0.947              & 0.150           & 0.259             & 0.621           & 0.408            \\
-	& FedProx ($\mu=0.1$) & 240                   & 0.567             & 0.944              & 0.142           & 0.246             & 0.622           & 0.418            \\ \midrule
-	\multirow{2}{*}{client\_4} & FedAvg              & 318                   & 0.579             & 0.931              & 0.170           & 0.287             & 0.673           & 0.539            \\
-	& FedProx ($\mu=0.1$) & 318                   & 0.560             & 0.952              & 0.126           & 0.222             & 0.648           & 0.495            \\ \midrule
-	\multirow{2}{*}{client\_6} & FedAvg              & 702                   & 0.557             & 0.935              & 0.123           & 0.217             & 0.673           & 0.602            \\
-	& FedProx ($\mu=0.1$) & 702                   & 0.558             & 0.936              & 0.125           & 0.221             & 0.692           & 0.628            \\ \bottomrule
-\end{tabular}
+	\caption{Anomaly detection performance (P-99 threshold) and computational execution benchmarks on the physical Raspberry Pi 5 edge client across local data configurations. Estimated bidirectional model parameter payload is $59.27$~KB per round ($11.85$~MB cumulative across 200 rounds).}
+	\label{tab:raspberry_benchmarks}
+	\begin{tabular}{llcccccccccc}
+		\toprule
+		\textbf{Client} & \textbf{Method} & \textbf{Train} & \textbf{Test} & \textbf{Accuracy} & \textbf{Precision} & \textbf{Recall} & \textbf{F1-score} & \textbf{AP} & \textbf{ROC-AUC} & \textbf{Train/Rnd (s)} & \textbf{Latency (ms)} \\
+		\midrule
+		\multirow{2}{*}{client\_2} & FedAvg              & 253 & 240 & 0.571 & 0.947 & 0.150 & 0.259 & 0.621 & 0.408 & 0.314 & $0.425 \pm 0.007$ \\
+		                           & FedProx ($\mu=0.1$) & 253 & 240 & 0.567 & 0.944 & 0.142 & 0.246 & 0.622 & 0.418 & 0.358 & $0.426 \pm 0.008$ \\
+		\midrule
+		\multirow{2}{*}{client\_4} & FedAvg              & 612 & 318 & 0.579 & 0.931 & 0.170 & 0.287 & 0.673 & 0.539 & 0.443 & $0.425 \pm 0.007$ \\
+		                           & FedProx ($\mu=0.1$) & 612 & 318 & 0.560 & 0.952 & 0.126 & 0.222 & 0.648 & 0.495 & 0.523 & $0.425 \pm 0.007$ \\
+		\midrule
+		\multirow{2}{*}{client\_6} & FedAvg              & 993 & 702 & 0.557 & 0.935 & 0.123 & 0.217 & 0.673 & 0.602 & 0.555 & $0.426 \pm 0.008$ \\
+		                           & FedProx ($\mu=0.1$) & 993 & 702 & 0.558 & 0.936 & 0.125 & 0.221 & 0.692 & 0.628 & 0.688 & $0.426 \pm 0.008$ \\
+		\bottomrule
+	\end{tabular}
 \end{table*}
 
+Across all three client partitions, precision remains consistently high ($> 93\%$) and false-positive rates remain suppressed below $2\%$. However, detection metrics exhibit substantial variation across client cohorts. In particular, Client~2 attains an AP of $0.621$ for FedAvg and $0.622$ for FedProx, but an ROC-AUC of $0.408$ and $0.418$, respectively. This divergent behavior occurs because Client~2's test split contains real vehicle \textit{live9}, whose baseline nominal sensor readings differ from the pooled validation distribution. Consequently, normal records from this vehicle produce higher reconstruction errors that invert the lower-threshold ranking of the ROC curve, while anomalies continue to generate the largest reconstruction errors, preserving an AP above $0.62$. This result illustrates that performance can vary across vehicle models and driving profiles, and indicates that Client~2 represents a challenging vehicle-level partition rather than the expected behavior of all vehicular clients.
 
-\subsection{Raspberry Pi Computational Performance and Estimated Communication Payload}
-\label{subsec:RaspberryCompute}
-
-The Raspberry Pi 5 was evaluated using different client partitions, which provided varying local training-set sizes. Since the selected partitions also differ in vehicle composition, the experiments characterize the computational cost under different local data configurations rather than isolating the effect of sample count alone. Table~\ref{tab:raspberry_computational} summarizes the local training computation time, inference latency, throughput, and estimated model communication payload calculated on the physical edge device.
-
-\begin{table*}[]
-	\centering
-	\caption{Computational and communication performance on the physical Raspberry Pi 5 edge client across local data configurations.}
-	\label{tab:raspberry_computational}
-	\small
-	\resizebox{\textwidth}{!}{%
-		\begin{tabular}{@{}llccccccc@{}}
-			\toprule
-			\textbf{Raspberry client}        & \textbf{Method}                                                & \textbf{Train Samples} & \textbf{Train / Round (s)} & \textbf{Time / Epoch (s)} & \textbf{Latency (ms)} & \textbf{\begin{tabular}[c]{@{}c@{}}Throughput \\ (samples/s)\end{tabular}} & \textbf{\begin{tabular}[c]{@{}c@{}}Estimated Payload \\ / Round (KB)\end{tabular}} & \textbf{\begin{tabular}[c]{@{}c@{}}Estimated Cumulative \\ Payload (MB)\end{tabular}} \\ \midrule
-			\multirow{2}{*}{client\_2}  & FedAvg                                                         & 253                    & 0.314                      & 0.063                     & $0.425 \pm 0.007$     & $2297.5 \pm 39.1$                                                          & 59.27                       & 11.85                     \\
-			& \begin{tabular}[c]{@{}l@{}}FedProx \\ ($\mu=0.1$)\end{tabular} & 253                    & 0.358                      & 0.072                     & $0.426 \pm 0.008$     & $2292.7 \pm 41.8$                                                          & 59.27                       & 11.85                     \\ \midrule
-			\multirow{2}{*}{client\_4}  & FedAvg                                                         & 612                    & 0.443                      & 0.089                     & $0.425 \pm 0.007$     & $2296.1 \pm 40.2$                                                          & 59.27                       & 11.85                     \\
-			& \begin{tabular}[c]{@{}l@{}}FedProx \\ ($\mu=0.1$)\end{tabular} & 612                    & 0.523                      & 0.105                     & $0.425 \pm 0.007$     & $2296.4 \pm 38.9$                                                          & 59.27                       & 11.85                     \\ \midrule
-			\multirow{2}{*}{client\_6} & FedAvg                                                         & 993                    & 0.555                      & 0.111                     & $0.426 \pm 0.008$     & $2294.4 \pm 41.5$                                                          & 59.27                       & 11.85                     \\
-		& \begin{tabular}[c]{@{}l@{}}FedProx \\ ($\mu=0.1$)\end{tabular} & 993                    & 0.688                      & 0.138                     & $0.426 \pm 0.008$     & $2292.3 \pm 42.1$                                                          & 59.27                       & 11.85                     \\ \bottomrule
-	\end{tabular}%
-}
-\end{table*}
-
-The measured inference latency ($0.425 \pm 0.007$~ms) and throughput ($> 2,290$~samples/s) indicate that the evaluated autoencoder can execute efficiently on the Raspberry Pi 5 under the benchmark conditions. 
-
-Local training time per communication round scales with the onboard data configuration: for \textit{client\_2} (253 samples), the local update requires $0.314$~s for FedAvg and $0.358$~s for FedProx; \textit{client\_4} (612 samples) requires $0.443$~s and $0.523$~s; and \textit{client\_6} (993 samples) requires $0.555$~s and $0.688$~s. The proximal regularization in FedProx incurs a modest computational overhead ($\approx 14-24\%$) due to the Euclidean penalty term, but remains well under one second per round across all evaluated volume tiers.
+On the computational side, the measured per-sample inference latency is strictly invariant across client models at $0.425 \pm 0.007$~ms, delivering a sustained processing throughput exceeding $2,290$~samples/s. These measurements indicate that the evaluated autoencoder can execute efficiently on the Raspberry Pi 5 under the benchmark conditions. Local training time per communication round scales with the onboard data configuration: for \textit{client\_2} (253 samples), the local update requires $0.314$~s for FedAvg and $0.358$~s for FedProx; \textit{client\_4} (612 samples) requires $0.443$~s and $0.523$~s; and \textit{client\_6} (993 samples) requires $0.555$~s and $0.688$~s. The proximal regularization in FedProx incurs a modest computational overhead ($\approx 14-24\%$) due to the Euclidean penalty term, but remains well under one second per round across all evaluated volume tiers.
 
 The communication payload was estimated from the model parameter size (7,409 Float32 parameters), considering that each parameter is transmitted as a 32-bit floating-point value. The resulting payload corresponds to $29.64$~KB down and $29.64$~KB up ($59.27$~KB bidirectional model payload per round). Over the maximum training budget of 200 communication rounds, the estimated cumulative model payload totals $11.85$~MB. This estimate does not account for transport headers, TLS, gRPC framing, or Flower protocol overheads. Even with protocol encapsulation, this payload remains orders of magnitude smaller than continuous streaming of raw high-frequency sensor telemetry to a centralized cloud repository~\cite{braun2025which}.
 
