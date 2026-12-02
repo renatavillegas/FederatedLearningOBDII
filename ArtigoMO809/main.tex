@@ -361,28 +361,28 @@ The UMAP projection of the autoencoder latent representation was also computed a
 	\centering
 	\begin{subfigure}[b]{0.48\textwidth}
 		\centering
-		\includegraphics[width=\linewidth]{figures/fedavg_umap_errors_p95.png}
+		\includegraphics[width=0.5\linewidth]{figures/fedavg_umap_errors_p95.png}
 		\caption{Continuous reconstruction error (IID FedAvg)}
 		\label{fig:umap_errors_iid}
 	\end{subfigure}
 	\hfill
 	\begin{subfigure}[b]{0.48\textwidth}
 		\centering
-		\includegraphics[width=\linewidth]{figures/fedavg_umap_p95_decision.png}
+		\includegraphics[width=0.5\linewidth]{figures/fedavg_umap_p95_decision.png}
 		\caption{Operational decisions at P-95 (IID FedAvg)}
 		\label{fig:umap_decision_iid}
 	\end{subfigure}
 	\vskip\baselineskip
 	\begin{subfigure}[b]{0.48\textwidth}
 		\centering
-		\includegraphics[width=\linewidth]{figures/fedprox_umap_non_iid_errors_p95.png}
+		\includegraphics[width=0.5\linewidth]{figures/fedprox_umap_non_iid_errors_p95.png}
 		\caption{Continuous reconstruction error (Non-IID FedProx)}
 		\label{fig:umap_errors_non_iid}
 	\end{subfigure}
 	\hfill
 	\begin{subfigure}[b]{0.48\textwidth}
 		\centering
-		\includegraphics[width=\linewidth]{figures/fedprox_umap_non_iid_p95_decision.png}
+		\includegraphics[width=0.5\linewidth]{figures/fedprox_umap_non_iid_p95_decision.png}
 		\caption{Operational decisions at P-95 (Non-IID FedProx)}
 		\label{fig:umap_decision_non_iid}
 	\end{subfigure}
@@ -428,7 +428,7 @@ To evaluate ranking capacity across all decision thresholds without conflating c
 \begin{figure*}[t]
 	\centering
 	\includegraphics[width=0.98\linewidth]{figures/roc_precision_recall_client_holdout_seeds_7_21_42.png}
-	\caption{Client-averaged ROC (left) and Precision--Recall (right) curves under the client-holdout protocol, interpolated onto a uniform grid and macro-averaged over the six client test cohorts across seeds 7, 21, and 42. Shaded areas denote $\pm 1$ standard deviation across seeds.}
+	\caption{Client-averaged ROC (left) and Precision--Recall (right) curves.}
 	\label{fig:global_curves}
 \end{figure*}
 
@@ -440,17 +440,17 @@ The anomaly detection performance was examined at the client level to investigat
 	\begin{subfigure}[b]{0.49\textwidth}
 		\centering
 		\includegraphics[width=\linewidth]{figures/client_test_operating_point_quantity_skew.png}
-		\caption{Operating point (Recall and FPR at P-99)}
+		\caption{Recall and FPR}
 		\label{fig:per_client_op}
 	\end{subfigure}
 	\hfill
 	\begin{subfigure}[b]{0.49\textwidth}
 		\centering
 		\includegraphics[width=\linewidth]{figures/client_test_auc_quantity_skew.png}
-		\caption{Ranking performance (AP and ROC-AUC)}
+		\caption{AP and ROC-AUC}
 		\label{fig:per_client_auc}
 	\end{subfigure}
-	\caption{Non-IID Per-client anomaly detection p: (a) Operating point metrics (Recall and FPR at P-99); (b) AP and ROC-AUC on Centralized, FedAvg, FedProx ($\mu=0.1$), and Local models across the six client splits.}
+	\caption{Non-IID Per-client anomaly detection p: (a) Recall and FPR; (b) AP and ROC-AUC across the six client splits.}
 	\label{fig:per_client_performance}
 \end{figure*}
 
@@ -466,21 +466,17 @@ Table~\ref{tab:raspberry_benchmarks} summarizes both the anomaly detection perfo
 \begin{table*}[t]
 	\tiny
 	\centering
-	\caption{Anomaly detection performance (P-99 threshold) and computational execution benchmarks on the physical Raspberry Pi 5 edge client across local data configurations.}
+	\caption{Anomaly detection performance  and computational execution on the physical Raspberry Pi 5 edge client.}
 	\label{tab:raspberry_benchmarks}
-	\begin{tabular}{llcccccccccccc}
-		\toprule
-		\textbf{Client} & \textbf{Method} & \textbf{Train} & \textbf{Test} & \textbf{Accuracy} & \textbf{Precision} & \textbf{Recall} & \textbf{F1-score} & \textbf{FPR} & \textbf{AP} & \textbf{ROC-AUC} & \textbf{Train/Rnd (s)} & \textbf{Latency (ms)} \\
-		\midrule
-		\multirow{2}{*}{client\_2} & FedAvg              & 253 & 240 & 0.571 & 0.947 & 0.150 & 0.259 & 0.008 & 0.621 & 0.408 & 0.314 & $0.425 \pm 0.007$ \\
-		                           & FedProx ($\mu=0.1$) & 253 & 240 & 0.567 & 0.944 & 0.142 & 0.246 & 0.008 & 0.622 & 0.418 & 0.358 & $0.426 \pm 0.008$ \\
-		\midrule
-		\multirow{2}{*}{client\_4} & FedAvg              & 612 & 318 & 0.579 & 0.931 & 0.170 & 0.287 & 0.013 & 0.673 & 0.539 & 0.443 & $0.425 \pm 0.007$ \\
-		                           & FedProx ($\mu=0.1$) & 612 & 318 & 0.560 & 0.952 & 0.126 & 0.222 & 0.006 & 0.648 & 0.495 & 0.523 & $0.425 \pm 0.007$ \\
-		\midrule
-		\multirow{2}{*}{client\_6} & FedAvg              & 993 & 702 & 0.557 & 0.935 & 0.123 & 0.217 & 0.009 & 0.673 & 0.602 & 0.555 & $0.426 \pm 0.008$ \\
-		                           & FedProx ($\mu=0.1$) & 993 & 702 & 0.558 & 0.936 & 0.125 & 0.221 & 0.009 & 0.692 & 0.628 & 0.688 & $0.426 \pm 0.008$ \\
-		\bottomrule
+\begin{tabular}{@{}llccccccccccc@{}}
+	\toprule
+	\textbf{Client}            & \textbf{Method}     & \textbf{Train} & \textbf{Test} & \textbf{Accuracy} & \textbf{Precision} & \textbf{Recall} & \textbf{F1-score} & \textbf{FPR} & \textbf{AP} & \textbf{ROC-AUC} & \textbf{\begin{tabular}[c]{@{}c@{}}Train/Rnd \\ (s)\end{tabular}} & \textbf{\begin{tabular}[c]{@{}c@{}}Latency \\ (ms)\end{tabular}} \\ \midrule
+	\multirow{2}{*}{client\_2} & FedAvg              & 253            & 240           & 0.571             & 0.947              & 0.150           & 0.259             & 0.008        & 0.621       & 0.408            & 0.314                                                             & $0.425 \pm 0.007$                                                \\
+	& FedProx ($\mu=0.1$) & 253            & 240           & 0.567             & 0.944              & 0.142           & 0.246             & 0.008        & 0.622       & 0.418            & 0.358                                                             & $0.426 \pm 0.008$                                                \\ \midrule
+	\multirow{2}{*}{client\_4} & FedAvg              & 612            & 318           & 0.579             & 0.931              & 0.170           & 0.287             & 0.013        & 0.673       & 0.539            & 0.443                                                             & $0.425 \pm 0.007$                                                \\
+	& FedProx ($\mu=0.1$) & 612            & 318           & 0.560             & 0.952              & 0.126           & 0.222             & 0.006        & 0.648       & 0.495            & 0.523                                                             & $0.425 \pm 0.007$                                                \\ \midrule
+	\multirow{2}{*}{client\_6} & FedAvg              & 993            & 702           & 0.557             & 0.935              & 0.123           & 0.217             & 0.009        & 0.673       & 0.602            & 0.555                                                             & $0.426 \pm 0.008$                                                \\
+	& FedProx ($\mu=0.1$) & 993            & 702           & 0.558             & 0.936              & 0.125           & 0.221             & 0.009        & 0.692       & 0.628            & 0.688                                                             & $0.426 \pm 0.008$                                                \\ \bottomrule
 	\end{tabular}
 \end{table*}
 
