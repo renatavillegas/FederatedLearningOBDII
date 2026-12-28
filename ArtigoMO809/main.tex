@@ -8,6 +8,7 @@
 \usepackage{booktabs}
 \usepackage{multirow}
 \usepackage{amsmath}
+\usepackage{graphicx}
 \usepackage{subcaption}
 \usepackage{amssymb}
 %\usepackage[latin1]{inputenc}  
@@ -31,87 +32,70 @@
 \maketitle
 
 \begin{abstract}
-This work studies the use of federated learning for anomaly detection in automotive OBD-II sensor data. It uses an autoencoder to train the normal data. The model performance is compared between a client local training, a centralized training, and FedAvg under balanced data distribution (IID), while FedAvg and FedProx are evaluated under a non-IID scenario. The experimental environment has six clients, in which five are simulated nodes and one is a physical edge node running on a Raspberry Pi 5. The anomaly detection capability, computational and communication costs on the embedded device are compared to demonstrate how different local data volumes affect training time and performance. A centralized supervised classifier is also included as a reference. The results show that the federated learning has a comparable performance to the centralized model in most of the cases, and FedProx shows a modest improvement over FedAvg in the non-IID scenario. The results on the Raspberry Pi demonstrate the execution of local federated training on a physical edge device and characterize its computational demands. 
-This study can provide guidelines on the trade-offs between anomaly detection, operational threshold sensitivity, and real-time execution feasibility in automotive edge computing.
+This work studies the use of federated learning for anomaly detection in automotive OBD-II sensor data. It uses an autoencoder to train the normal data. The model performance is compared between a client local training, a centralized training, and FedAvg under balanced data distribution (IID), while FedAvg and FedProx are evaluated under a non-IID scenario. The experimental environment has six clients, in which five are simulated nodes and one is a physical edge node running on a Raspberry Pi 5. The anomaly detection capability, computational and communication costs on the embedded device are compared to demonstrate how different local data volumes affect training time and performance. A centralized supervised classifier is also included as a reference. The results show that the federated learning has a comparable performance to the centralized model in most of the cases, and FedProx shows a modest improvement over FedAvg in the non-IID scenario. The results on the Raspberry Pi demonstrate the execution of local federated training on a physical edge device and characterize its computational demands. This can provide 
+ guidelines on the \textit{trade-offs} between anomaly detection, operational threshold sensitivity, and real-time execution feasibility in automotive edge computing.
 \end{abstract}
      
 
 \section{Introduction}
 \label{sec:introduction}
 
-The increasing availability of automotive sensor data creates opportunities for vehicle anomaly detection through On-Board Diagnostics II (OBD-II) systems. However, centralized learning approaches require data from different vehicles to be collected in a common location, raising concerns regarding data privacy, communication overhead, and scalability. Furthermore, vehicle driving profiles and sensor baselines vary significantly across models, the amount of data to be transferred to a central device might impracticable, and physical fault observations are scarce and costly to label.  
+The increasing availability of automotive sensor data creates opportunities for vehicle anomaly detection through On-Board Diagnostics II (OBD-II) systems. However, centralized learning approaches require data from different vehicles to be collected in a common location, raising concerns regarding data privacy, communication overhead, and scalability. Furthermore, vehicle driving profiles and sensor baselines vary significantly across models, the amount of data to be transferred to a central device is impracticable, and physical fault observations are scarce and costly to label.  
 
 
-Federated Learning (FL) can be an alternative to address these challenges as decentralized models can be trained without transferring raw data across devices. 
+Federated Learning (FL) can be an alternative to address these challenges by enabling decentralized model training without transferring raw data across devices. Although FL is commonly used on mobile systems, its application to unsupervised vehicular anomaly detection still has some open points, "including comparisons with centralized and local training, evaluations under heterogeneous client data volumes, and assessments of training performance on physical edge devices. 
 
-This work investigates unsupervised anomaly detection using an undercomplete dense autoencoder trained on nominal real-vehicle sensor data across six clients. 
-Centralized, local, and federated approaches (FedAvg and FedProx) are compared under balanced (IID) and quantity-skew (non-IID) data distributions. 
-A physical Raspberry Pi 5 is also evaluated as an embedded federated client.
+This work investigates unsupervised anomaly detection using an undercomplete dense autoencoder trained on nominal real-vehicle sensor data across six clients. Centralized, local, and federated approaches (FedAvg and FedProx) are compared under balanced (IID) and quantity-skew (non-IID) data distributions. A physical Raspberry Pi 5 is also evaluated as an embedded federated client.
 
 
-The main contributions of this work are: 
-(i) a comparative evaluation of the anomaly detection performance of centralized, local, and federated unsupervised models on OBD-II data across two distinct threshold;
-(ii) an analysis of federated learning under balanced and quantity-skew client allocations, considering heterogeneous vehicle populations;
- and (iii) an experimental characterization of local federated training and inference costs on a physical Raspberry Pi 5.
+The main contributions of this work are: (i) a comparative evaluation of centralized, local, and federated unsupervised anomaly detection on OBD-II data, examining detection performance and threshold sensitivity; (ii) an analysis of federated learning under balanced and quantity-skew client allocations, considering heterogeneous vehicle populations; and (iii) an experimental characterization of local federated training and inference costs on a physical Raspberry Pi 5.
 
-
+The remainder of this paper is organized as follows. Section~\ref{sec:RelatedWork} reviews related work, and Section~\ref{sec:Background} presents the conceptual background. Section~\ref{sec:ExperimentalSetup} describes the experimental setup, while Section~\ref{sec:Results} presents and discusses the results. Finally, Section~\ref{sec:Conclusion} concludes the paper and outlines future research directions.
 
 
 
 \section{Related Work}
 \label{sec:RelatedWork}
  
-Automotive OBD-II data can be used on fault detection and driving-pattern analysis, 
-but datasets with fault labels are still scarce~\cite{michailidis2025review}. Unsupervised learning can be used 
-to face this limitation. 
-Hanselmann et al.~\cite{hanselmann2020canet} used unsupervised autoencoders for CAN intrusion detection, 
-whereas Talasso et al.~\cite{talasso2025fine} studied federated anomaly detection in system logs with language models.
-Braun et al.~\cite{braun2025which} compared distributed learning strategies for 
-vehicular emissions forecasting.
+ Machine learning has attracted interest in the analysis of vehicular data, as they can be used to detect faults, improve vehicle safety, analyze driving behaviors, and reduce maintenance costs. Unsupervised learning can be used as anomalies are difficult to label and may be different across vehicles. \cite{michailidis2025review} presents a survey on machine learning applications operating on continuous OBD-II telemetry streams, and discusses the potential of unsupervised clustering and anomaly detection for real-time vehicular monitoring. Recently, \cite{talasso2025fine} investigated federated anomaly detection in private logs using language models and parameter-efficient tuning; in contrast, our work employs an unsupervised autoencoder trained on normal automotive sensor data. \cite{hanselmann2020canet} applied unsupervised temporal autoencoders to detect behavioral deviations in Controller Area Network (CAN) bus traffic. \cite{braun2025which} evaluated centralized, federated, and shared learning on CO2 sensor data.
+  
+ 
+ However, these data can share sensitive information, such as driving habits, vehicle locations, and trajectories. Federated Learning (FL) techniques are getting attention as models can be trained without sharing the raw sensor data~\cite{mcmahan2017communication, lindskog2025federated}. \cite{souza2024aprendizado} investigated the architectural challenges of federated training on mobile vehicles, confirming the need to preserve user privacy under intermittent connectivity. 
+ 
+ The data distribution in this application is usually non-IID, as vehicles have different sensors and driving patterns. For non-IID distributions, clustering strategies~\cite{desouza2024athena} or proximal loss regularization such as FedProx~\cite{li2020federated} can be used to mitigate client drift. Furthermore, \cite{ribeiro2026experimental} proposed an experimental framework to characterize non-IID data distributions in network telemetry, evaluating the impact of heterogeneity on federated models. In contrast, this work investigates unsupervised vehicular anomaly detection under quantity skew and evaluates local training on physical edge hardware.
+ 
+ 
+Edge devices can be used to keep data local while supporting federated model training. However, memory usage, execution latency, and communication bandwidth remain major constraints. \cite{tomich2025framework} demonstrated federated training on resource-constrained microcontrollers through a dedicated framework. In contrast, this work evaluates an existing federated learning framework on a Raspberry Pi 5, focusing on local training costs and anomaly detection performance rather than framework development. \cite{barbosa2025practical} evaluated a federated learning framework on edge nodes and cloud environments, quantifying trade-offs of the number of clients on local epoch scheduling and round latency. \cite{oliveira2025data} analyzed how data sharing strategies can improve federated learning on edge devices using the Flower framework~\cite{beutel2020flower}.
 
-Federated learning helps to avoid sharing raw training records~\cite{mcmahan2017communication,lindskog2025federated}, 
-but vehicular clients differ in data and connectivity~\cite{souza2024aprendizado}.
-Existing responses to heterogeneity include client clustering~\cite{desouza2024athena} 
-and proximal regularization~\cite{li2020federated}. 
-Ribeiro et al.~\cite{ribeiro2026experimental} characterized non-IID network telemetry for federated learning.
+Although previous studies have investigated federated optimization, anomaly detection, and resource-constrained edge computing, the combined evaluation of unsupervised OBD-II anomaly detection, heterogeneous vehicle data allocations, and local federated training costs on physical edge hardware remains insufficiently characterized. This work investigates an autoencoder-based approach for unsupervised anomaly detection in vehicular data, with each client training on its own vehicle data without sharing raw sensor records. It also examines how quantity-skew data distributions affect federated learning and evaluates the usage of a physical Raspberry Pi 5 as an edge client, focusing on its computational performance and communication overhead.
 
-On edge hardware, Tomich and Maia~\cite{tomich2025framework} developed a federated framework for microcontrollers;
-Barbosa and Mattos~\cite{barbosa2025practical} studied edge/cloud performance, 
-and de Oliveira et al.~\cite{oliveira2025data} examined data sharing with Flower~\cite{beutel2020flower}. 
-Unlike these studies, this work evaluate unsupervised OBD-II anomaly detection, 
-heterogeneous vehicle allocations, and local federated computation on a physical Raspberry Pi 5.
-
+ 
 \section{Background}
 \label{sec:Background}
 \subsection{Automotive OBD-II Anomaly Detection}
 \label{subsec:Obd2}
 %Aqui só falar uma breve introdução de quais sensores são medidos com OBD-II, como é o protocolo e estudos de ML que usam ele. 2 - 3 parágrafos
 
-On-Board Diagnostics II (OBD-II) is a protocol which describes vehicle measurements 
-through Parameter IDs (PIDs), including engine speed, intake pressure,
- temperature, throttle position, and fuel trims.
-  It also defines Diagnostic Trouble Codes (DTCs) to indicate predefined faults. 
-  Machine learning can be used to learn correlations among signals to 
-  identify deviations from normal operation~\cite{michailidis2025review,braun2025which}.
+The On-Board Diagnostics II (OBD-II) protocol specifies the diagnostic requirements, message formatting and connector specifications for diagnostic tools to access vehicle data across different manufacturers. Vehicle information is accessed through a Data Link Connector (DLC) and its PIDs expose real-time data from engine and chassis sensors, including engine speed (RPM), vehicle speed, intake manifold pressure, coolant temperature, mass air flow (MAF), throttle position, and short/long-term fuel trims.
+
+Predefined threshold rules on Electronic Control Units (ECUs) can trigger Diagnostic Trouble Codes (DTCs) when a sensor reading falls outside the operational tolerance. However, these alerts are often triggered only after physical degradation has already occurred and do not provide continuous health monitoring. Machine learning can capture correlations among sensor signals to support predictive maintenance and early anomaly detection \cite{michailidis2025review, braun2025which}.
+
 \subsection{Unsupervised Learning and Autoencoders}
 \label{subsec:Autoencoder}
 
 
 %Falar da principal vantagem de usar unsupervised - quando é difícil prever as labels, por exemplo. Explicar brevemente os tipos (clustering, redução da dimensionalidade e as técnicas de encoder-decoder - aqui falar do autoencoder) - 3 a 4 parágrafos. - Citar esse https://link.springer.com/chapter/10.1007/978-3-540-28650-9_5 além dos outros  - Aqui tem informações uteis (não precisa citar) https://en.wikipedia.org/wiki/On-board_diagnostics 
 
-When labels are scarce, autoencoders can learn representations from unlabeled
- data~\cite{ghahramani2004unsupervised,goodfellow2016deep}.
+Unsupervised learning is useful when the labeled data is hard to be collected ~\cite{ghahramani2004unsupervised}. Autoencoders are a neural network structure used for unsupervised representation learning~\cite{goodfellow2016deep}, consisting of an encoder and a decoder.
 
-An undercomplete autoencoder compresses an input vector (x $\in \mathbb{R}^{D}$) into a lower-dimensional 
-latent representation ($z \in \mathbb{R}^{d}$), where ($d < D$), and the reconstruction can be defined as:
+An undercomplete autoencoder compresses an input vector (x $\in \mathbb{R}^{D}$) into a lower-dimensional latent representation ($z \in \mathbb{R}^{d}$), where ($d < D$), and reconstructs it as:
 
 \begin{equation}
 	z = f_{\theta}(x), \qquad
 	\hat{x} = g_{\phi}(z) = g_{\phi}(f_{\theta}(x)).
 \end{equation}
 
-The network parameters are optimized by minimizing the Mean Squared Error (MSE)
- between the original and reconstructed inputs:
+The network parameters are optimized by minimizing the Mean Squared Error (MSE) between the original and reconstructed inputs:
 
 \begin{equation}
 	\mathcal{L}_{\mathrm{MSE}}(x,\hat{x}) =
@@ -119,78 +103,78 @@ The network parameters are optimized by minimizing the Mean Squared Error (MSE)
 \end{equation}
 where $D$ is the number of input features, and $x_j$ and $\hat{x}_j$ are the original and reconstructed values of feature $j$, respectively.
 
-In this study, the autoencoder is trained on normal operating data.
-The anomaly score for a sample $x'$ is computed as the mean of the largest 5\% of 
-feature-wise squared reconstruction errors, 
-so features with larger reconstruction deviations are prioritized:
+In this work, anomaly detection is performed using an undercomplete autoencoder trained on normal operating data, so the model learns to represent and reconstruct patterns associated with normal conditions~\cite{sakurada2014anomaly}.  During inference, anomalous samples containing sensor faults or deviations from normal conditions may produce higher reconstruction errors.
+
+
+In this work, the anomaly score for a sample $x'$ is computed as the mean of the largest 5\% of feature-wise squared reconstruction errors, emphasizing features with larger reconstruction deviations:
 
 \begin{equation}
 	\label{eq:ReconstructedError}
 	s(x') = \frac{1}{k}\sum_{j\in\mathcal{T}_k(x')} (x'_j-\hat{x}'_j)^2
 \end{equation}
 
-where $\hat{x}'$ is the reconstructed sample, $k = \lceil 0.05 \cdot D \rceil$ (corresponding to $k = 6$ for $D = 105$), and $\mathcal{T}_k(x')$ is the set of indices corresponding to the $k$ features with the largest squared reconstruction errors for sample $x'$. Higher scores indicate larger deviations among the most affected features.
+where $\hat{x}'$ is the reconstructed sample, $k = \lceil 0.05 \cdot D \rceil$ (corresponding to $k = 6$ for $D = 105$), and $\mathcal{T}_k(x')$ denotes the set of indices corresponding to the $k$ features with the largest squared reconstruction errors for sample $x'$. Higher scores indicate greater deviations between observed and reconstructed sensor values in the most affected signals and may suggest anomalous behavior. A predefined threshold is then applied to classify samples as normal or anomalous~\cite{hanselmann2020canet}.
 
 \subsection{Federated Learning}
 \label{subsec:FederatedLearning}
 
-Federated Learning (FL) is a distributed machine learning technique that uses multiple decentralized clients to collaboratively train a shared global model without sharing their training data ~\cite{mcmahan2017communication}. 
-Flower ~\cite{beutel2020flower} is a flexible federated learning framework in which the central server coordinates 
-client participation, the communication rounds, and aggregates the model parameters. 
+Federated Learning (FL) is a distributed machine learning technique that uses multiple decentralized clients to collaboratively train a shared global model without sharing their training data ~\cite{mcmahan2017communication}. Flower ~\cite{beutel2020flower} is a flexible federated learning framework in which the central server coordinates client participation, the communication rounds, and aggregates the model parameters.
 
-Federated Averaging (FedAvg) minimizes the weighted sum of local losses. At each communication round $t$, the central server sends the current global parameters $w^t$ to the participating clients. Each client performs $E$ epochs of local training, updating its local model to $w_k^{t+1}$. 
-The server aggregates these parameters using a weighted average ~\cite{mcmahan2017communication}:
+Federated Averaging (FedAvg) minimizes a global objective defined as the weighted sum of local empirical losses~\cite{mcmahan2017communication}:
+
+\begin{align}
+	\min_{w \in \mathbb{R}^P} f(w) &= \sum_{k=1}^K \frac{n_k}{n} F_k(w), \quad \text{where} \quad F_k(w) = \frac{1}{n_k} \sum_{i=1}^{n_k} \ell(w; x_i)
+	\end{align}
+where $n_k$ is the number of local training samples at client $k$, $n = \sum_k n_k$ is the total number of samples across all clients, and $\ell(w; x_i)$ is the local loss.
+
+ At each communication round $t$, the central server sends the current global parameters $w^t$ to the participating clients. Each client performs $E$ epochs of local training, updating its local model to $w_k^{t+1}$. The server aggregates these parameters using a weighted average ~\cite{mcmahan2017communication}:
 
 \begin{align}
 	w^{t+1} &= \sum_{k=1}^K \frac{n_k}{n} w_k^{t+1}
-\end{align}, where $K$ is the number of participating clients,
-$n_k$ is the number of training samples at client
-$k$, and $n = \sum_{k=1}^{K} n_k$.
+\end{align}
 
-When client data are independently and identically distributed (IID), FedAvg usually converges. 
-However, when the data is heterogeneous, 
-for instance, when the clients have different amounts of data 
-or when the data are much different across the clients (non-IID data)~\cite{kairouz2021advances,sousa2023entropy}, 
-the local client updates may drift toward individual local minima 
-rather than the global optimum (\textit{client drift}). 
-To mitigate this divergence, the Federated Proximal (FedProx) algorithm~\cite{li2020federated} introduces a proximal regularization term to each 
-client's local optimization objective, as described in the following equation.
+When client data are independently and identically distributed (IID), FedAvg usually converges. However, when the data is heterogeneous, for instance, when the clients have different amounts of data or when the data are much different across the clients (non-IID data)~\cite{kairouz2021advances,sousa2023entropy}, the local client updates may drift toward individual local minima rather than the global optimum (\textit{client drift}). To mitigate this divergence, the Federated Proximal (FedProx) algorithm~\cite{li2020federated} introduces a proximal regularization term to each client's local optimization objective:
 \begin{align}
 	\min_{w} h_k(w; w^t) &= F_k(w) + \frac{\mu}{2} \|w - w^t\|^2
 	\end{align}
-where $\mu \ge 0$ is a proximal penalty parameter. 
-The quadratic term penalizes large deviations between the local model parameters $w$ and the global parameters $w^t$ shared by the server in that round, stabilizing convergence under heterogeneous local sample volumes~\cite{barbosa2025practical,oliveira2025data}. 
+where $\mu \ge 0$ is a proximal penalty parameter. The quadratic term penalizes large deviations between the local model parameters $w$ and the global parameters $w^t$ shared by the server in that round, stabilizing convergence under heterogeneous local sample volumes~\cite{barbosa2025practical,oliveira2025data}. 
 
 \section{Experimental Setup}
 \label{sec:ExperimentalSetup}
 
-
+This section describes the dataset, preprocessing, client partitioning, model architectures, federated learning system, experimental scenarios, and evaluation metrics.
 
 
 \subsection{Dataset and Preprocessing}
 \label{subsec:dataset_preprocessing}
 
-The dataset used in this work is available on Kaggle \cite{qasimghumman_obdii_dataset}. It contains statistical features extracted from OBD-II sensor measurements collected from 39 real vehicles and synthetic vehicles. Each sample represents a time window of vehicle operation, characterized by statistical descriptors of 
-the monitored sensor signals.  The source, anomaly labels, failure type, severity, and time-to-failure labels were excluded, so 105 sensor-derived features were considered in this study. Each fature is described by its mean, standard deviation, maximum, minimum, and rate of change (RoC).
+The dataset used in this work is available on Kaggle \cite{qasimghumman_obdii_dataset}. It contains statistical features extracted from OBD-II sensor measurements collected from real and synthetic vehicles. It includes records from 39 real-vehicle sources as well as two synthetic data pools. Each sample represents a time window of vehicle operation, characterized by statistical descriptors of the monitored sensor signals. 
 
-Features were normalized offline using a z-score scaler fitted on normal real-vehicle training samples from all six clients. 
-This centralized preprocessing step was performed before federated training, and the resulting parameters were applied across all clients and to the centralized, 
-local training, including validation and test samples. Before training, feature values were converted to 32-bit floating-point representation (float32), and non-finite values were imputed using the corresponding feature medians calculated from the training data.
+The dataset includes source and anomaly labels, as well as metadata such as failure type, severity, and time-to-failure. These fields were excluded, retaining only 105 sensor-derived features: the mean, standard deviation, maximum, minimum, and rate of change (RoC) of each sensor signal.
 
-In this dataset, real-vehicle records are normal, while the synthetic sources provide anomalous and normal data. 
-Therefore, the experiments evaluate anomaly detection using the available real and synthetic records, 
-but do not establish the detection of faults observed in real vehicles.
+Features were normalized offline using a z-score scaler fitted on normal real-vehicle training samples from all six clients. This centralized preprocessing step was performed before federated training, and the resulting parameters were applied across all clients and to the centralized, local, and federated models, including validation and test samples. Before training, feature values were converted to 32-bit floating-point representation (float32), and non-finite values were imputed using the corresponding feature medians calculated from the training data.
+
+
+This dataset presents a strong association between the data source and the anomaly labels: real-vehicle records are normal, while the synthetic sources provide most of the anomalous examples. Therefore, the experiments evaluate anomaly detection using the available real and synthetic records, but do not establish the detection of faults observed in real vehicles.
 
 \subsection{Data Partitioning}
 
+% ==============================================================================
+% [SUGESTÃO SBRC 2027 - MUDANÇA 1: Data Partitioning & Redução de ~10 linhas]
+% To strictly isolate data-volume heterogeneity from vehicle composition effects,
+% the 39 real vehicles are first partitioned into 27 training, 6 validation, and
+% 6 held-out test vehicles. The validation and test vehicle sets are invariant
+% and shared across all experiments, with each client receiving exactly one held-out
+% test vehicle (1,848 total test samples, balanced at 50% anomalies with record-level
+% synthetic faults). The 27 training vehicles (4,042 nominal samples) are then
+% allocated across the six clients to produce either an approximately balanced
+% distribution (IID) or a quantity-skew distribution (non-IID) with target client
+% weights of [1, 1, 2, 2, 4, 4], as summarized in Table~\ref{tab:data_distribution}.
+% ==============================================================================
+The 39 real-vehicle groups are first assigned to six clients and then divided into training, validation, and test sets within each client, keeping all records from a given vehicle in a single partition. The proportions are 70\%, 15\%, and 15\%, respectively; however, the actual proportions are approximate because vehicle groups cannot be split. The synthetic records are partitioned at the record level, with normal and anomalous samples allocated separately. Both scenarios target an anomaly fraction of 50\% in each client partition.
 
-The 39 real-vehicle groups are divided into 27 training, 6 validation, and 6 test vehicles. All records from a given 
- vehicle is kept in a single partition. The validation and test vehicles are the same in all experiments, 
- and each client receives one test vehicle. 
- The synthetic records are partitioned at the record level, 
- with normal and anomalous samples allocated separately. The 27 training vehicles are distributed between
- the six clients to produce an approximately balanced distribution (IID) and a quantity-skew distribution (non-IID) with target client
-weights of [1, 1, 2, 2, 4, 4], as summarized in Table~\ref{tab:data_distribution}. All clients have approximately 50\% anomalies, consisting of synthetic faults.
+For the federated learning experiments, two data partitioning scenarios were considered: IID and quantity-skew (non-IID). In this work, IID refers to an approximately balanced allocation in terms of training sample volume and class proportions across clients. In the quantity-skew (non-IID) scenario, target client weights of [1, 1, 2, 2, 4, 4] produce heterogeneous local training-set sizes. Table~\ref{tab:data_distribution} summarizes the resulting distributions. The global train/validation/test vehicle counts were 27/6/6 for IID and 24/7/8 for non-IID.
+
 
 \begin{table*}[h!]
 	\centering
@@ -210,15 +194,10 @@ weights of [1, 1, 2, 2, 4, 4], as summarized in Table~\ref{tab:data_distribution
 \end{tabular}
 \end{table*}
 
-Only samples belonging to the real vehicles were used for 
-training and validation data; all synthetic records, including 
-those labeled as normal, were excluded from autoencoder training 
-and validation. To isolate the effect of sample-quantity heterogeneity on non-IID scenario, 
-the validation vehicles are the same for each client between IID and quantity-skew distributions. 
+Only samples belonging to the real vehicles were used for training and validation data; all synthetic records, including those labeled as normal, were excluded from autoencoder training and validation. In contrast, the supervised classifier used all labeled training records, including normal real-vehicle and synthetic samples, and was validated and tested on the corresponding complete labeled sets.
 
-The supervised classifier used all labeled training 
-records, including normal real-vehicle and synthetic samples, and was validated and tested on the corresponding complete labeled sets.
 
+Since the vehicle groups assigned to each partition differ between scenarios, performance differences reflect both client data-volume allocation and vehicle composition. Therefore, the comparison should not be interpreted as isolating the effect of sample quantity alone.
 
 
 \subsection{Autoencoder Architecture}
@@ -229,22 +208,22 @@ The anomaly detection model is an undercomplete dense autoencoder with a symmetr
 The model minimizes the mean squared reconstruction error between the input samples and their corresponding reconstructions using the Adam optimizer with a learning rate of 0.001 and a batch size of 32. For centralized and local experiments, a maximum of 1,000 epochs was set, with an early-stopping patience of 50 epochs. For federated experiments, each client performs five local epochs per communication round, and the training process is limited to 200 communication rounds,  with early stopping after 10 rounds without improvement in validation loss.
 
 
-
+In this work, samples with larger reconstruction errors are considered more likely to be an anomaly. The classification threshold used to distinguish normal and anomalous samples is calibrated separately, as described in Section~\ref{subsec:evaluation_metrics}.
 
 
 \subsection{Supervised Reference Model}
 
 A supervised binary classifier was implemented as a reference model to provide a comparison with the autoencoder.  The classifier uses the same encoder topology as the autoencoder, which is $105 \rightarrow 32 \rightarrow 8 \rightarrow 1$.
 
-The CPU-trained classifier uses binary cross-entropy with logits and Adam (learning rate 0.001, batch size 32).
-It is evaluated only on the IID partition as a supervised reference using labeled anomalies.
+The model is trained using the binary cross-entropy loss with logits. The Adam optimizer is used with a learning rate of 0.001 and a batch size of 32. Training is performed on a CPU.
+The supervised classifier is evaluated under the IID partitioning scenario and serves as a reference for assessing detection performance when labeled anomalies are available during training.
 
-The classifier's encoder is initialized from the IID FedAvg global model for the corresponding seed and fine-tuned during supervised training. At inference time, a sigmoid function is applied to get the output. Samples with predicted probabilities greater than or equal to 0.5 are classified as anomalous, while the remaining samples are classified as normal.
+The classifier's encoder is initialized with pretrained pretrained IID FedAvg global model corresponding to each experimental seed. and they are fine-tuned during supervised training. At inference time, a sigmoid function is applied to get the output. Samples with predicted probabilities greater than or equal to 0.5 are classified as anomalous, while the remaining samples are classified as normal.
 
 
 \subsection{Federated Learning Architecture}
 
-Figure~\ref{fig:ArquiteturaGeral} shows the Flower~\cite{beutel2020flower} architecture: SuperLink coordinates aggregation and SuperNodes execute client applications. 
+The federated learning architecture was implemented using the Flower framework~\cite{beutel2020flower} as illustrated in Figure~\ref{fig:ArquiteturaGeral}. The SuperLink coordinates communication and parameter aggregation, while each SuperNode hosts a client application identified by a unique ID. 
 
 \begin{figure*}[h!]
 	\centering
@@ -254,11 +233,11 @@ Figure~\ref{fig:ArquiteturaGeral} shows the Flower~\cite{beutel2020flower} archi
 \end{figure*}
 
 
-All six logical clients participate in every communication round, each training the global model on its local normal samples from real vehicles. Clients return updated parameters and training metrics; FedAvg and FedProx use sample-weighted aggregation. Raw training records remain local during optimization.
+All six logical clients participate in every communication round, each training the global model on its local normal samples from real vehicles. The server sends the global parameters and training configuration to all clients, which return updated parameters and summary metrics, including training loss, sample count, and training time. Model updates are aggregated using sample-size-weighted averaging in both FedAvg and FedProx. The shared scaler is applied across clients, while raw training records remain local.
 
-After each round, the server selects the lowest-validation-MSE checkpoint; training stops after 10 rounds without improvement or at 200 rounds. The best checkpoint is evaluated on each client test partition.
+After each aggregation round, the server checks the validation reconstruction loss and saves the weights whenever a lower validation loss is obtained. Training stops when the validation loss does not improve for 10 consecutive communication rounds or when the maximum of 200 rounds is reached. The best saved global checkpoint is subsequently evaluated offline using the test partition of each client.
 
-Centralized validation is adopted on normal real-vehicle validation records at the server to provide a common reference for global checkpoint selection across the experimental scenarios. This avoids requiring local validation groups for clients with few vehicles. 
+Centralized validation is adopted on normal real-vehicle validation records at the server to provide a common reference for global checkpoint selection across the experimental scenarios. This choice is particularly relevant to the non-IID partition, in which some clients do not have enough vehicle groups to form independent training, validation, and test subsets. Thus, the validation procedure does not depend on the availability of local validation groups at every client. During federated optimization, raw training data are not exchanged between clients and the server. 
 
 \subsection{Hardware and Software Environment}
 
@@ -267,11 +246,10 @@ The experiments were conducted using a host machine and a Raspberry Pi 5 Model B
 Both platforms used CPU-based model training. The host machine ran Ubuntu 26.04.1 LTS, while the Raspberry Pi ran Debian GNU/Linux 13 (Trixie). Python 3.14.4 was used on the host and Python 3.13.5 on the Raspberry Pi. Both environments used Flower 1.42.0 and PyTorch 2.14.1. 
 
 \subsection{Experimental Scenarios}
-
-Table~\ref{tab:experimental_scenarios} summarizes the evaluated scenarios.
-RaspberryPi 5 replace one simulated node to analyse the edge client performance. All six clients participate synchronously on all tests. 
-FedProx uses $\mu=0.01$, experimentally selected from $\{0.001, 0.01, 0.1, 1.0\}$ via normal-data validation MSE on seed 42.
 	
+Table~\ref{tab:experimental_scenarios} summarizes the experimental configurations. The first two configurations use six simulated clients and compare centralized, local, and federated training under IID and non-IID conditions, respectively.  The remaining configurations replace one simulated client with a Raspberry Pi 5, while keeping the other five clients and their data partitions unchanged. Different logical clients are assigned to the Raspberry Pi across experimental configurations to investigate the different local training-set sizes on the Raspberry Pi. In this work, all six clients need to complete their local updates before model aggregation. FedAvg and FedProx ($\mu=0.01$) are considered in the non-IID configuration. For FedProx, μ = 0.1 was selected from {0.001, 0.01, 0.1, 1.0} based on the lowest reconstruction loss on normal validation data in a preliminary experiment using seed 42.
+
+
 \begin{table}[h!]
 		\centering
 		\tiny
@@ -279,10 +257,10 @@ FedProx uses $\mu=0.01$, experimentally selected from $\{0.001, 0.01, 0.1, 1.0\}
 		\label{tab:experimental_scenarios}
 \begin{tabularx}{\linewidth}{|c|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}
 	\toprule
-	\textbf{Scenario}             & \textbf{Training methods}                        & \textbf{Client configuration}                                                                             \\ \midrule
-	IID                           & Centralized, Local, FedAvg                       & Six simulated clients                                                                                     \\ \midrule
+	\textbf{Scenario}             & \textbf{Training methods}                       & \textbf{Client configuration}                                                                             \\ \midrule
+	IID                           & Centralized, Local, FedAvg                      & Six simulated clients                                                                                     \\ \midrule
 	Non-IID                       & Centralized, Local, FedAvg, FedProx ($\mu=0.01$) & Six simulated clients                                                                                     \\ \midrule
-	IID                           & FedAvg                                           & Five simulated clients and one Raspberry Pi client, with different client assignments to the Raspberry Pi \\ \midrule
+	IID                           & FedAvg                                          & Five simulated clients and one Raspberry Pi client, with different client assignments to the Raspberry Pi \\ \midrule
 	\multicolumn{1}{|l|}{Non-IID} & FedAvg; FedProx ($\mu=0.01$)                     & Five simulated clients and one Raspberry Pi client, with different client assignments to the Raspberry Pi \\ \bottomrule
 \end{tabularx}
 	\end{table}
@@ -290,7 +268,7 @@ FedProx uses $\mu=0.01$, experimentally selected from $\{0.001, 0.01, 0.1, 1.0\}
 \subsection{Evaluation Metrics}
 
 \label{subsec:evaluation_metrics}
-The anomaly score follows Equation~\ref{eq:ReconstructedError}. Each model and seed uses thresholds $\tau$ at the 95th and 99th percentiles of scores on normal real-vehicle validation records (p95 and p99). Samples with $s(x)\geq\tau$ are classified as anomalous.
+The anomaly score was computed using the top-5% feature-wise squared reconstruction errors, as defined in Equation /ref{eq:ReconstructedError}. A sample was classified as anomalous when its reconstruction error exceeded a predefined threshold ($\tau$). To calibrate this threshold without using labeled anomalous samples, the 95th and 99th percentiles of the reconstruction errors obtained from normal real-vehicle validation samples were considered. These thresholds are referred to as the p95 and p99, respectively.
 
 The predicted class was compared with the ground-truth label, considering anomalous samples as the positive class. Anomaly detection was evaluated using Accuracy, Precision ($TP / (TP+FP)$), Recall ($TP / (TP+FN)$), F1-score ($2 \cdot \frac{\text{Precision} \cdot \text{Recall}}{\text{Precision} + \text{Recall}}$), and False Positive Rate ($\text{FPR} = FP / (FP+TN)$), where $TP$, $TN$, $FP$, and $FN$ represent true positives, true negatives, false positives, and false negatives, respectively. These metrics were calculated for both the p95 and p99 calibrated operating thresholds.
 
@@ -302,7 +280,7 @@ Average Precision (AP) and the area under the Receiver Operating Characteristic 
 
 \subsection{Six simulated clients}
 
-Table~\ref{tab:results_p99} presents the anomaly detection performance obtained using the p99 decision threshold. Metrics are computed per client, macro-averaged across six clients for each seed, and reported as mean $\pm$ sample standard deviation across seeds 7, 21, and 42 (percentages in Tables~\ref{tab:results_p99} and~\ref{tab:results_p95}).
+Table~\ref{tab:results_p99} presents the anomaly detection performance obtained using the p99 decision threshold. All metrics are reported as percentages (mean $\pm$ standard deviation across seeds 7, 21, and 42). The metrics are computed as the average across the six clients.
 
 \begin{table*}[h!]
 	\centering
@@ -325,8 +303,14 @@ Table~\ref{tab:results_p99} presents the anomaly detection performance obtained 
 	\end{tabular}
 \end{table*}
 
-At p99, the conservative decision boundary strictly suppresses false alarms ($\text{FPR} \approx 1\%$), but yields low sensitivity. Under both balanced and quantity-skew allocations, federated learning outperforms isolated local training. Under quantity skew, FedProx achieves higher precision and F1-score than FedAvg, mitigating client drift caused by local sample volume disparity. Because test partitions are shared and invariant across scenarios, centralized performance remains strictly constant, serving as an exact benchmark.
-Table~\ref{tab:results_p95} reports the less conservative p95 operating point and the supervised reference.
+ Under the IID scenario, the centralized model achieves the highest precision  and recall, alongside the lowest false-positive rate. FedAvg performs similarly.
+
+The recall is low in all unsupervised methods because the p99 threshold calibration requires high reconstruction errors for a sample to be classified as anomalous. Although this results in a low FPR, many anomalous samples remain undetected. Nevertheless, FedAvg achieves nearly three times the recall of local training, indicating that federated aggregation improves anomaly detection compared with isolated clients.
+
+Under quantity-skew conditions, FedAvg has lower precision and a higher FPR than in the IID scenario. However, these differences cannot be attributed only to data-volume heterogeneity, since vehicle composition also differs between scenarios. Compared with FedAvg, FedProx ($\mu=0.01$) improves precision and F1-score while slightly reducing the FPR at the p99 threshold. Local training performs worst, highlighting the benefit of collaborative federated updates under data heterogeneity. 
+
+The performance was also evaluated using the p95 threshold. Table~\ref{tab:results_p95} shows the threshold-dependent metrics for the centralized, local, federated methods under IID and non-IID data distribution, and compares the results with those of the supervised model.
+
 \begin{table*}[h!]
 	\centering
 	\tiny
@@ -346,8 +330,14 @@ Table~\ref{tab:results_p95} reports the less conservative p95 operating point an
 \end{tabular}
 \end{table*}
 
-At p95, recall increases substantially to approximately $30\%$ with high precision ($>87\%$). FedAvg closely matches centralized performance in both balanced and quantity-skew scenarios, whereas local training suffers a sharp degradation under quantity skew (F1 drops from $41.15\%$ to $35.41\%$), confirming the protective effect of collaborative federated optimization for data-constrained clients. The supervised reference provides an upper-bound benchmark as it exploits labeled synthetic fault profiles during training.
-Figure~\ref{fig:umap_latent} visualizes continuous anomaly scores and p95 decisions in latent space.
+On the p95 experiments, recall increases across all autoencoder-based methods, because more anomalous samples exceed the decision threshold. This comes at the cost of a higher false-positive rate. Under IID scenario, FedAvg remains close to centralized training and outperformed local training. Under non-IID scenario, false positives increase for decentralized models. Centralized training achieves lower FPR and a higher F1-score.
+
+
+The supervised MLP reference model achieves the best results, as expected, since it has access to the synthetic anomaly labels during training. This comparison indicates that the sensor features contain discriminative information that can be exploited through supervised learning, whereas the autoencoders must identify anomalies based only on deviations from learned normal patterns.
+
+
+The UMAP projection of the autoencoder latent representation was also computed as shown in Figure~\ref{fig:umap_latent}. The reconstruction error maps show the continuous anomaly scores, while the decision maps display the classifications obtained using the p95 threshold.
+
 \begin{figure*}[h!]
 	\centering
 	\begin{subfigure}[b]{0.48\textwidth}
@@ -381,7 +371,11 @@ Figure~\ref{fig:umap_latent} visualizes continuous anomaly scores and p95 decisi
 	\label{fig:umap_latent}
 \end{figure*}
 
-The UMAP panels show proximity between some nominal and anomalous samples, consistent with false negatives at p95. Table~\ref{tab:results_threshold_independent} reports AP and ROC-AUC computed directly from sample scores.
+For IID FedAvg (Figures~\ref{fig:umap_latent}a and~\ref{fig:umap_latent}b), the decision map shows correct classifications and false negatives, indicating that some anomalies have reconstruction errors below the threshold. For non-IID FedProx (Figures~\ref{fig:umap_latent}c and~\ref{fig:umap_latent}d), some nominal and anomalous samples appear close to each other in the projection. These visualizations highlight the limitations of threshold-based anomaly detection when anomalous samples have patterns similar to nominal operating conditions.
+
+ 
+Average Precision (AP) and ROC-AUC were also calculated. Table~\ref{tab:results_threshold_independent} summarizes these results across all methods and distributions.
+
 \begin{table}[h!]
 	\centering
 	\tiny
@@ -389,7 +383,7 @@ The UMAP panels show proximity between some nominal and anomalous samples, consi
 	\label{tab:results_threshold_independent}
 \begin{tabular}{|l|l|c|c|}
 	\toprule
-	\textbf{Scenario} & \textbf{Method}      & \textbf{Average Precision (AP)} & \textbf{ROC-AUC}  \\ \midrule
+	\textbf{Scenario} & \textbf{Method}     & \textbf{Average Precision (AP)} & \textbf{ROC-AUC}  \\ \midrule
 	IID               & Supervised MLP       & $0.986 \pm 0.001$               & $0.988 \pm 0.002$ \\ \midrule
 	IID               & Centralized          & $0.714 \pm 0.008$               & $0.684 \pm 0.014$ \\ \midrule
 	IID               & FedAvg               & $0.712 \pm 0.006$               & $0.658 \pm 0.004$ \\ \midrule
@@ -401,7 +395,12 @@ The UMAP panels show proximity between some nominal and anomalous samples, consi
 \end{tabular}
 \end{table}
 
-Under balanced allocation, FedAvg closely tracks centralized ranking performance and exceeds local training. Under quantity skew, FedProx has modestly higher mean AP and ROC-AUC than FedAvg, with lower variability across the three seeds; this does not establish general superiority. Figure~\ref{fig:global_curves} shows client-macro-averaged ROC and precision--recall curves across seeds.
+In the IID configuration, FedAvg achieves ranking performance closely matching the centralized baseline and outperforms the local models. As expected, all unsupervised models remain below the supervised MLP. 
+
+Under the non-IID distribution, centralized training outperforms the decentralized approaches. Comparing the federated methods, FedProx achieves a modest improvement over FedAvg. While FedProx does not produce expressive gains in raw ranking metrics, it exhibits lower variability across seeds.
+
+Figure~\ref{fig:global_curves} presents the ROC and Precision--Recall curves for all evaluated methods. These curves were generated following this logic: for each seed and client, the curves are interpolated onto a common grid, macro-averaged across the six client splits, and then averaged across seeds 7, 21, and 42. The resulting curves confirm that both federated learning approaches closely track the centralized performance and substantially outperform isolated local models.
+
 \begin{figure*}[h!]
 	\centering
 	\includegraphics[width=0.5\linewidth]{figures/roc_precision_recall_client_holdout_seeds_7_21_42.png}
@@ -410,7 +409,8 @@ Under balanced allocation, FedAvg closely tracks centralized ranking performance
 \end{figure*}
 
 
-Figure~\ref{fig:per_client_performance} reports per-client p99 recall, FPR, AP, and ROC-AUC under quantity skew.
+The anomaly detection performance was examined at the client level to investigate the impact of local data volume heterogeneity. Figure~\ref{fig:per_client_performance} presents the performance at p99 and the Average Precision and ROC-AUC metrics for each of the six clients in the non-IID scenario.
+
 \begin{figure*}[h!]
 	\centering
 	\begin{subfigure}[b]{0.49\textwidth}
@@ -430,36 +430,14 @@ Figure~\ref{fig:per_client_performance} reports per-client p99 recall, FPR, AP, 
 	\label{fig:per_client_performance}
 \end{figure*}
 
-% ==============================================================================
-% [SUGESTÃO SBRC 2027 - MUDANÇA 3A: Desempenho por Cliente & Ganho Federado]
-% Motivação: Com o teste compartilhado invariante, o ganho de FedAvg/FedProx sobre
-% o Local decorre estritamente da mitigação da escassez local de dados.
-% Para aplicar, comente a linha abaixo e descomente esta sugestão:
-%
-% Federated models consistently outperform isolated training for data-constrained
-% clients (such as Client 1 and Client 2), confirming that collaborative model
-% aggregation effectively compensates for local sample scarcity under an invariant test population.
-% ==============================================================================
-
- Federated models outperform isolated training for data-constrained Client 2, although differences in vehicle composition prevent attributing this solely to sample count.
+ Figure~\ref{fig:per_client_performance} shows the advantage of federated learning data-constrained partitions. In Client 2, which holds 253 training samples and includes a vehicle with different sensor data, the isolated local training underfits. In contrast, both FedAvg and FedProx performance were not fully impacted because the other clients could transfer the learning.
 
 \subsection{Raspberry Pi Edge Experiment}
 \label{subsec:RaspberryEdge}
 
-% ==============================================================================
-% [SUGESTÃO SBRC 2027 - MUDANÇA 3B: Borda com Split Compartilhado & Economia de ~4 linhas]
-% Motivação: Atualiza os tamanhos de partição da Pi (238, 586 e 1.163 amostras)
-% e sintetiza a introdução dos experimentos embarcados.
-% Para aplicar, comente o parágrafo abaixo e descomente esta sugestão:
-%
-% The Raspberry Pi 5 node was evaluated under quantity skew across three representative
-% tiers: Client~2 (238 training samples), Client~4 (586 samples), and Client~6 (1,163 samples),
-% characterizing local computation time and inference throughput across asymmetric data volumes.
-% ==============================================================================
-
 The Raspberry Pi 5 node was evaluated under the non-IID distribution for three representative client splits: Client~2 (253 training samples), Client~4 (612 samples), and Client~6 (993 samples). Since the selected partitions also differ in vehicle composition, the experiments characterize the detection efficacy and computational cost under different local data configurations rather than isolating the effect of sample count alone.
 
-Table~\ref{tab:raspberry_benchmarks} summarizes anomaly detection performance at the conservative p99 threshold and computational metrics measured on the Raspberry Pi 5. 
+Table~\ref{tab:raspberry_benchmarks} summarizes anomaly detection performance at the conservative p99 threshold and computational metrics measured on the Raspberry Pi 5. The Fedprox evaluation considers $\mu =0.1$. The estimated bidirectional model parameter payload is $59.27$~KB per round ($29.64$~KB in each direction).
 
 \begin{table*}[h!]
 \tiny
@@ -478,37 +456,22 @@ Table~\ref{tab:raspberry_benchmarks} summarizes anomaly detection performance at
 	\end{tabular}
 \end{table*}
 
-Across the three partitions, precision exceeds 93\% and FPR remains below 2\%, but recall is low. Client 2 yields ROC-AUC below 0.5 (0.408 for FedAvg; 0.418 for FedProx), indicating weak score ranking on this holdout; differences in vehicle composition are a possible explanation, not an isolated cause.
+Across all three client partitions, precision remains consistently high ($> 93\%$), FPR values remain below $2\%$, but recall is still low. Client~2 has an AP of $0.621$ for FedAvg and $0.622$ for FedProx, but an ROC-AUC of $0.408$ and $0.418$, respectively. This discrepancy may be associated with the presence of a real vehicle in its test split whose nominal sensor readings differ from those represented in the pooled validation distribution. Consequently, normal records from this vehicle produce higher reconstruction errors and affect score ranking. This result illustrates that performance can vary across vehicle models and driving profiles, and indicates that Client~2 represents a challenging vehicle-level partition rather than the expected behavior of all vehicular clients.
 
-Local training of five epochs per round takes 0.314--0.555 s for FedAvg and 0.358--0.688 s for FedProx, excluding communication and serialization. The additional FedProx computation is approximately 14--24\%. Inference, including the top-5\% score but excluding normalization, takes approximately 0.425 ms per sample. These benchmarks support local computational feasibility, not end-to-end real-time operation or reliable fault detection.
+On the computational side, the measured per-sample inference latency is approximately $0.425$ ms, corresponding to a throughput exceeding $2,290$~samples/s. This time was measured over five epochs per round on the Raspberry Pi CPU, excluding communication and serialization overhead. These results indicate that local federated training and inference are computationally feasible on the evaluated edge device. However, computational feasibility does not imply reliable anomaly detection, as the models remain sensitive to decision thresholds and heterogeneous vehicle data. Local training time per round increases with the local training-set size, as expected. The proximal regularization in FedProx incurs a modest computational overhead ($\approx 14-24\%$) which can be associated with the Euclidean penalty term, but remains well under one second per round across all evaluated volume tiers.
 
-The 7,409 float32 parameters correspond to an estimated 29.64 KB per direction, or 59.27 KB bidirectionally per round (11.85 MB over 200 rounds). These are parameter-only estimates, excluding Flower, gRPC, and transport overhead; actual network traffic and a matched centralized-telemetry baseline were not measured.
+The communication payload was estimated from the 7,409 Float32 model parameters, resulting in $29.64$~KB per transmission direction and $59.27$~KB bidirectionally per round. Over the maximum of 200 communication rounds, the estimated cumulative model payload is $11.85$~MB. This estimate does not account for transport headers, TLS, gRPC framing, or Flower protocol overheads. Even with these additional costs and considering an additional communication overhead, the model payload is smaller than the data volume generated by continuous streaming of raw high-frequency sensor telemetry to a centralized cloud repository~\cite{braun2025which}.
+
+
 \section{Conclusion}
 \label{sec:Conclusion}
 
-% ==============================================================================
-% [SUGESTÃO SBRC 2027 - MUDANÇA 4: Conclusão & Economia de ~7 linhas]
-% Motivação: Remove limitações superadas pelo split compartilhado (partições de teste
-% idênticas) e condensa a mensagem final para proteger o teto de 14 páginas do SBRC.
-% Para aplicar, comente os parágrafos abaixo e descomente esta sugestão:
-%
-% This study characterized federated unsupervised OBD-II anomaly detection under balanced
-% and quantity-skew client allocations with invariant held-out test vehicles. FedAvg closely
-% matched centralized detection under balanced data and shielded data-constrained clients under
-% quantity skew, where isolated local models degraded significantly. FedProx ($\mu=0.01$)
-% provided modest ranking improvements by mitigating client drift. Across all methods, operational
-% recall remained sensitive to threshold calibration.
-%
-% On a physical Raspberry Pi 5, local federated training (~0.3--0.7 s/round) and inference
-% (0.425 ms/sample) confirmed edge computational feasibility under an estimated 59.27 KB
-% parameter payload per round. Remaining limitations include the reliance on synthetic fault
-% injections and centralized scaling. Future work will investigate real-world mechanical fault
-% datasets, fully decentralized preprocessing, and network overhead under client dropouts.
-% ==============================================================================
+This work experimentally characterized the trade-offs between anomaly detection performance and edge computing costs in federated learning applied to automotive OBD-II data using an unsupervised autoencoder. The experiments compared centralized, local, and federated training under balanced (IID) and non-IID data distributions, adding a physical Raspberry Pi 5 as an edge client. Anomaly detection was evaluated using both threshold-dependent and threshold-independent metrics under a vehicle-level holdout protocol, while computational latency and estimated model communication payload were characterized on embedded edge hardware.
 
-This study characterized federated unsupervised OBD-II anomaly detection under balanced and quantity-skew client allocations. FedAvg approached centralized performance under balanced allocation and outperformed isolated local models, but recall remained sensitive to threshold choice. FedProx modestly improved mean AP and ROC-AUC under quantity skew without consistent gains across operating thresholds; scenario differences also reflect vehicle composition.
+Under balanced data allocation, results show that federated learning can approach centralized performance without sharing raw telemetry during federated optimization. Under quantity-skew data heterogeneity, federated methods experienced performance degradation, although differences in vehicle composition also impact this result. FedProx ($\mu=0.01$) achieved modest improvements over FedAvg in AP and ROC-AUC. The choice of decision threshold shows an operational trade-off: while p95 had higher recall, the false positive rate was also high. Overall, the findings highlight that the computational feasibility of federated learning on edge hardware must be considered alongside detection performance, threshold sensitivity, and heterogeneous vehicle data distributions.
 
-A physical Raspberry Pi 5 demonstrated feasible local federated training and inference (approximately 0.425 ms per sample), with an estimated 59.27 KB bidirectional parameter payload per round. These results do not establish end-to-end communication performance or operational fault-detection reliability. Limitations include synthetic anomalies, centralized preprocessing, and differing vehicle test partitions. Future work will study real fault data, decentralized preprocessing, controlled test partitions, end-to-end network costs, and client unavailability.
+On the Raspberry Pi 5, inference latency was $0.425 \pm 0.007$~ms and the estimated bidirectional parameter payload was $59.27$~KB per round, indicating computational and communication feasibility under benchmark conditions. Limitations include the use of synthetic anomalies, the use of a shared training-set scaler, and differences in vehicle composition across scenarios. Future work will investigate anomaly detection on physical vehicle fault datasets, evaluate fully decentralized preprocessing, and adopt controlled test partitions to better isolate the effects of data-volume heterogeneity. End-to-end communication latency and resource utilization on edge devices will also be investigated. It is also possible to investigate the sensitivity of federated convergence to the maximum number of communication rounds, particularly for FedProx configurations that reached the training limit. Moreover, this study assumes that all clients are available on each run, but future work can address client unavailability and investigate other techniques to address data drift, such as client selection, grouping methods, and Federated Meta-Learning.
+
 \bibliographystyle{sbc}
 \bibliography{sbc-template}
 
