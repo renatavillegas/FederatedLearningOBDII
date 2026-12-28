@@ -3,7 +3,31 @@ set -euo pipefail
 
 SERVER_IP="${1:?Usage: run_raspberry_flower_client.sh <server-ip> [client-bundle-dir]}"
 CLIENT_ID="${CLIENT_ID:-client_4}"
-CLIENT_ROOT="${2:-${HOME}/Documents/Estudo/federatedLearning/client_4}"
+
+# Auto-detect client bundle directory if not explicitly provided
+if [[ -n "${2:-}" ]]; then
+    CLIENT_ROOT="$(cd "$2" 2>/dev/null && pwd || echo "$2")"
+else
+    # Search common locations
+    CANDIDATES=(
+        "${PWD}/fl_bundle/${CLIENT_ID}"
+        "${HOME}/federatedLearning/fl_bundle/${CLIENT_ID}"
+        "${HOME}/fl_bundle/${CLIENT_ID}"
+        "${HOME}/Documents/Estudo/federatedLearning/${CLIENT_ID}"
+        "${PWD}/${CLIENT_ID}"
+    )
+    CLIENT_ROOT=""
+    for cand in "${CANDIDATES[@]}"; do
+        if [[ -f "${cand}/configs/model.yaml" ]]; then
+            CLIENT_ROOT="${cand}"
+            break
+        fi
+    done
+    if [[ -z "${CLIENT_ROOT}" ]]; then
+        CLIENT_ROOT="${CANDIDATES[0]}"
+    fi
+fi
+
 CLIENT_DATA_DIR="${CLIENT_DATA_DIR:-${CLIENT_ROOT}}"
 PORT="${FLOWER_FLEET_PORT:-8000}"
 
@@ -12,7 +36,9 @@ if [[ ! "${CLIENT_ID}" =~ ^client_[1-6]$ ]]; then
     exit 2
 fi
 if [[ ! -f "${CLIENT_ROOT}/configs/model.yaml" ]]; then
-    echo "Missing ${CLIENT_ROOT}/configs/model.yaml; copy the prepared client bundle first." >&2
+    echo "Missing ${CLIENT_ROOT}/configs/model.yaml." >&2
+    echo "Please provide the bundle directory explicitly, for example:" >&2
+    echo "  ./scripts/run_raspberry_flower_client.sh ${SERVER_IP} /path/to/fl_bundle/${CLIENT_ID}" >&2
     exit 1
 fi
 if [[ ! -f "${CLIENT_DATA_DIR}/edge_client_data.npz" || ! -f "${CLIENT_DATA_DIR}/bundle_metadata.json" ]]; then
