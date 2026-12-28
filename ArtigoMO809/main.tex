@@ -183,6 +183,23 @@ but do not establish the detection of faults observed in real vehicles.
 
 \subsection{Data Partitioning}
 
+% ==============================================================================
+% [SUGESTÃO SBRC 2027 - MUDANÇA 1: Data Partitioning & Redução de ~10 linhas]
+% Motivação: Alinha à metodologia de veículos de teste fixos/compartilhados e
+% condensa a redação para economizar espaço rumo à meta de 14 páginas.
+% Para aplicar, comente o parágrafo abaixo e descomente esta sugestão:
+%
+% To strictly isolate data-volume heterogeneity from vehicle composition effects,
+% the 39 real vehicles are first partitioned into 27 training, 6 validation, and
+% 6 held-out test vehicles. The validation and test vehicle sets are invariant
+% and shared across all experiments, with each client receiving exactly one held-out
+% test vehicle (1,848 total test samples, balanced at 50\% anomalies with record-level
+% synthetic faults). The 27 training vehicles (4,042 nominal samples) are then
+% allocated across the six clients to produce either an approximately balanced
+% distribution (IID) or a quantity-skew distribution (non-IID) with target client
+% weights of [1, 1, 2, 2, 4, 4], as summarized in Table~\ref{tab:data_distribution}.
+% ==============================================================================
+
 The 39 real-vehicle groups are first assigned to six clients
  and then divided into training, validation, and test sets within 
  each client keeping the proportions of approximately 70\%, 15\%, and 15\%, respectively. All records from a given 
@@ -222,6 +239,15 @@ The global train/validation/test vehicle counts were 27/6/6 for both IID and qua
 	client\_6                        & 4                       & 640                                                                           & 170 norm / 170 anom (340 total) & 4.0                                  & 7                                                                  & 1163                                                                          & 170 norm / 170 anom (340 total) \\ \bottomrule
 \end{tabular}
 \end{table*}
+
+% ==============================================================================
+% [SUGESTÃO SBRC 2027 - MUDANÇA 1B: Síntese pós-Tabela 1 & Economia de 4 linhas]
+% Autoencoders are trained exclusively on nominal real-vehicle samples, excluding
+% all synthetic records from training and validation. Conversely, the supervised
+% reference model is trained and tested on the full labeled sets. Because test
+% partitions remain identical across scenarios, performance differences between
+% IID and quantity-skew directly isolate the impact of sample-volume imbalance.
+% ==============================================================================
 
 Only samples belonging to the real vehicles were used for 
 training and validation data; all synthetic records, including 
@@ -280,6 +306,20 @@ The experiments were conducted using a host machine and a Raspberry Pi 5 Model B
 Both platforms used CPU-based model training. The host machine ran Ubuntu 26.04.1 LTS, while the Raspberry Pi ran Debian GNU/Linux 13 (Trixie). Python 3.14.4 was used on the host and Python 3.13.5 on the Raspberry Pi. Both environments used Flower 1.42.0 and PyTorch 2.14.1. 
 
 \subsection{Experimental Scenarios}
+
+% ==============================================================================
+% [SUGESTÃO SBRC 2027 - MUDANÇA 2: Experimental Scenarios & Economia de ~5 linhas]
+% Motivação: Atualiza formalmente a seleção de mu=0.01 para o split compartilhado
+% e condensa o parágrafo introdutório antes da Tabela 2 para economizar espaço.
+% Para aplicar, comente o parágrafo abaixo e descomente esta sugestão:
+%
+% Experiments compare Centralized, Local, FedAvg, and FedProx across balanced (IID)
+% and quantity-skew (non-IID) client allocations with synchronous six-client participation.
+% Edge evaluations replace one simulated node with a physical Raspberry Pi 5 under matched
+% client data. FedProx adopts $\mu=0.01$, selected from $\{0.001, 0.01, 0.1, 1.0\}$ via
+% normal-data validation MSE on seed 42. Table~\ref{tab:experimental_scenarios} outlines
+% the evaluated configurations.
+% ==============================================================================
 	
 Table~\ref{tab:experimental_scenarios} summarizes the scenarios. Edge experiments replace one simulated client with a Raspberry Pi 5 while preserving its partition; all six clients participate synchronously. FedProx uses $\mu=0.01$, selected from $\{0.001,0.01,0.1,1.0\}$ by normal-data validation MSE in a preliminary run (seed 42).
 \begin{table}[h!]
@@ -440,10 +480,32 @@ Figure~\ref{fig:per_client_performance} reports per-client p99 recall, FPR, AP, 
 	\label{fig:per_client_performance}
 \end{figure*}
 
+% ==============================================================================
+% [SUGESTÃO SBRC 2027 - MUDANÇA 3A: Desempenho por Cliente & Ganho Federado]
+% Motivação: Com o teste compartilhado invariante, o ganho de FedAvg/FedProx sobre
+% o Local decorre estritamente da mitigação da escassez local de dados.
+% Para aplicar, comente a linha abaixo e descomente esta sugestão:
+%
+% Federated models consistently outperform isolated training for data-constrained
+% clients (such as Client 1 and Client 2), confirming that collaborative model
+% aggregation effectively compensates for local sample scarcity under an invariant test population.
+% ==============================================================================
+
  Federated models outperform isolated training for data-constrained Client 2, although differences in vehicle composition prevent attributing this solely to sample count.
 
 \subsection{Raspberry Pi Edge Experiment}
 \label{subsec:RaspberryEdge}
+
+% ==============================================================================
+% [SUGESTÃO SBRC 2027 - MUDANÇA 3B: Borda com Split Compartilhado & Economia de ~4 linhas]
+% Motivação: Atualiza os tamanhos de partição da Pi (238, 586 e 1.163 amostras)
+% e sintetiza a introdução dos experimentos embarcados.
+% Para aplicar, comente o parágrafo abaixo e descomente esta sugestão:
+%
+% The Raspberry Pi 5 node was evaluated under quantity skew across three representative
+% tiers: Client~2 (238 training samples), Client~4 (586 samples), and Client~6 (1,163 samples),
+% characterizing local computation time and inference throughput across asymmetric data volumes.
+% ==============================================================================
 
 The Raspberry Pi 5 node was evaluated under the non-IID distribution for three representative client splits: Client~2 (253 training samples), Client~4 (612 samples), and Client~6 (993 samples). Since the selected partitions also differ in vehicle composition, the experiments characterize the detection efficacy and computational cost under different local data configurations rather than isolating the effect of sample count alone.
 
@@ -473,6 +535,26 @@ Local training of five epochs per round takes 0.314--0.555 s for FedAvg and 0.35
 The 7,409 float32 parameters correspond to an estimated 29.64 KB per direction, or 59.27 KB bidirectionally per round (11.85 MB over 200 rounds). These are parameter-only estimates, excluding Flower, gRPC, and transport overhead; actual network traffic and a matched centralized-telemetry baseline were not measured.
 \section{Conclusion}
 \label{sec:Conclusion}
+
+% ==============================================================================
+% [SUGESTÃO SBRC 2027 - MUDANÇA 4: Conclusão & Economia de ~7 linhas]
+% Motivação: Remove limitações superadas pelo split compartilhado (partições de teste
+% idênticas) e condensa a mensagem final para proteger o teto de 14 páginas do SBRC.
+% Para aplicar, comente os parágrafos abaixo e descomente esta sugestão:
+%
+% This study characterized federated unsupervised OBD-II anomaly detection under balanced
+% and quantity-skew client allocations with invariant held-out test vehicles. FedAvg closely
+% matched centralized detection under balanced data and shielded data-constrained clients under
+% quantity skew, where isolated local models degraded significantly. FedProx ($\mu=0.01$)
+% provided modest ranking improvements by mitigating client drift. Across all methods, operational
+% recall remained sensitive to threshold calibration.
+%
+% On a physical Raspberry Pi 5, local federated training (~0.3--0.7 s/round) and inference
+% (0.425 ms/sample) confirmed edge computational feasibility under an estimated 59.27 KB
+% parameter payload per round. Remaining limitations include the reliance on synthetic fault
+% injections and centralized scaling. Future work will investigate real-world mechanical fault
+% datasets, fully decentralized preprocessing, and network overhead under client dropouts.
+% ==============================================================================
 
 This study characterized federated unsupervised OBD-II anomaly detection under balanced and quantity-skew client allocations. FedAvg approached centralized performance under balanced allocation and outperformed isolated local models, but recall remained sensitive to threshold choice. FedProx modestly improved mean AP and ROC-AUC under quantity skew without consistent gains across operating thresholds; scenario differences also reflect vehicle composition.
 
