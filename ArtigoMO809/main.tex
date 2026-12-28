@@ -183,44 +183,14 @@ but do not establish the detection of faults observed in real vehicles.
 
 \subsection{Data Partitioning}
 
-% ==============================================================================
-% [SUGESTÃO SBRC 2027 - MUDANÇA 1: Data Partitioning & Redução de ~10 linhas]
-% Motivação: Alinha à metodologia de veículos de teste fixos/compartilhados e
-% condensa a redação para economizar espaço rumo à meta de 14 páginas.
-% Para aplicar, comente o parágrafo abaixo e descomente esta sugestão:
-%
-% To strictly isolate data-volume heterogeneity from vehicle composition effects,
-% the 39 real vehicles are first partitioned into 27 training, 6 validation, and
-% 6 held-out test vehicles. The validation and test vehicle sets are invariant
-% and shared across all experiments, with each client receiving exactly one held-out
-% test vehicle (1,848 total test samples, balanced at 50\% anomalies with record-level
-% synthetic faults). The 27 training vehicles (4,042 nominal samples) are then
-% allocated across the six clients to produce either an approximately balanced
-% distribution (IID) or a quantity-skew distribution (non-IID) with target client
-% weights of [1, 1, 2, 2, 4, 4], as summarized in Table~\ref{tab:data_distribution}.
-% ==============================================================================
 
-The 39 real-vehicle groups are first assigned to six clients
- and then divided into training, validation, and test sets within 
- each client keeping the proportions of approximately 70\%, 15\%, and 15\%, respectively. All records from a given 
- vehicle in a single partition. 
+The 39 real-vehicle groups are divided into 27 training, 6 validation, and 6 test vehicles. All records from a given 
+ vehicle is kept in a single partition. The validation and test vehicles are the same in all experiments, 
+ and each client receives one test vehicle. 
  The synthetic records are partitioned at the record level, 
- with normal and anomalous samples allocated separately. 
- Both scenarios target an anomaly fraction of 50\% in each client 
- partition.
-
-For the federated learning experiments, 
-two data partitioning scenarios were considered: 
-IID and quantity-skew (non-IID). 
-In this work, IID refers to an approximately balanced allocation 
-in terms of training sample volume and class proportions across 
-clients. In the quantity-skew (non-IID) scenario, target client 
-weights of [1, 1, 2, 2, 4, 4] produce heterogeneous local 
-training-set sizes. 
-Table~\ref{tab:data_distribution} summarizes the considered 
-distributions. 
-The global train/validation/test vehicle counts were 27/6/6 for both IID and quantity-skew scenarios.
-
+ with normal and anomalous samples allocated separately. The 27 training vehicles are distributed between
+ the six clients to produce an approximately balanced distribution (IID) and a quantity-skew distribution (non-IID) with target client
+weights of [1, 1, 2, 2, 4, 4], as summarized in Table~\ref{tab:data_distribution}. All clients have approximately 50\% anomalies, consisting of synthetic faults.
 
 \begin{table*}[h!]
 	\centering
@@ -240,24 +210,15 @@ The global train/validation/test vehicle counts were 27/6/6 for both IID and qua
 \end{tabular}
 \end{table*}
 
-% ==============================================================================
-% [SUGESTÃO SBRC 2027 - MUDANÇA 1B: Síntese pós-Tabela 1 & Economia de 4 linhas]
-% Autoencoders are trained exclusively on nominal real-vehicle samples, excluding
-% all synthetic records from training and validation. Conversely, the supervised
-% reference model is trained and tested on the full labeled sets. Because test
-% partitions remain identical across scenarios, performance differences between
-% IID and quantity-skew directly isolate the impact of sample-volume imbalance.
-% ==============================================================================
-
 Only samples belonging to the real vehicles were used for 
 training and validation data; all synthetic records, including 
 those labeled as normal, were excluded from autoencoder training 
-and validation. 
-The supervised classifier used all labeled training 
-records, including normal real-vehicle and synthetic samples, and was
- validated and tested on the corresponding complete labeled sets.
+and validation. To isolate the effect of sample-quantity heterogeneity on non-IID scenario, 
+the validation vehicles are the same for each client between IID and quantity-skew distributions. 
 
-To strictly isolate the effect of sample-quantity heterogeneity, the vehicle-level test and validation sets are held fixed across scenarios. Specifically, the 6 held-out test vehicles (totaling 1,848 test samples) are identical for each client between IID and quantity-skew distributions. Performance differences between scenarios thus directly isolate client data-volume allocation under an invariant evaluation population.
+The supervised classifier used all labeled training 
+records, including normal real-vehicle and synthetic samples, and was validated and tested on the corresponding complete labeled sets.
+
 
 
 \subsection{Autoencoder Architecture}
@@ -307,21 +268,10 @@ Both platforms used CPU-based model training. The host machine ran Ubuntu 26.04.
 
 \subsection{Experimental Scenarios}
 
-% ==============================================================================
-% [SUGESTÃO SBRC 2027 - MUDANÇA 2: Experimental Scenarios & Economia de ~5 linhas]
-% Motivação: Atualiza formalmente a seleção de mu=0.01 para o split compartilhado
-% e condensa o parágrafo introdutório antes da Tabela 2 para economizar espaço.
-% Para aplicar, comente o parágrafo abaixo e descomente esta sugestão:
-%
-% Experiments compare Centralized, Local, FedAvg, and FedProx across balanced (IID)
-% and quantity-skew (non-IID) client allocations with synchronous six-client participation.
-% Edge evaluations replace one simulated node with a physical Raspberry Pi 5 under matched
-% client data. FedProx adopts $\mu=0.01$, selected from $\{0.001, 0.01, 0.1, 1.0\}$ via
-% normal-data validation MSE on seed 42. Table~\ref{tab:experimental_scenarios} outlines
-% the evaluated configurations.
-% ==============================================================================
+Table~\ref{tab:experimental_scenarios} summarizes the evaluated scenarios.
+RaspberryPi 5 replace one simulated node to analyse the edge client performance. All six clients participate synchronously on all tests. 
+FedProx uses $\mu=0.01$, experimentally selected from $\{0.001, 0.01, 0.1, 1.0\}$ via normal-data validation MSE on seed 42.
 	
-Table~\ref{tab:experimental_scenarios} summarizes the scenarios. Edge experiments replace one simulated client with a Raspberry Pi 5 while preserving its partition; all six clients participate synchronously. FedProx uses $\mu=0.01$, selected from $\{0.001,0.01,0.1,1.0\}$ by normal-data validation MSE in a preliminary run (seed 42).
 \begin{table}[h!]
 		\centering
 		\tiny
