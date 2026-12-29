@@ -65,6 +65,7 @@ class FederatedRunSettings:
     experiments_config: str
     edge_client_id: str | None
     max_rounds: int | None
+    runs_dir: str | None
 
     def __post_init__(self) -> None:
         if self.method not in METHODS:
@@ -95,6 +96,7 @@ class FederatedRunSettings:
                 if int(run_config["max-rounds"]) > 0
                 else None
             ),
+            runs_dir=str(run_config["runs-dir"]) or None,
         )
 
 
@@ -339,7 +341,9 @@ class FederatedServer:
         if self.settings.edge_client_id is not None:
             summary["edge_client_id"] = self.settings.edge_client_id
 
-        raw_runs_dir = str(self.experiments["outputs"]["runs_dir"])
+        raw_runs_dir = self.settings.runs_dir or str(
+            self.experiments["outputs"]["runs_dir"]
+        )
         edge_id = self.settings.edge_client_id or "client_4"
         if "{edge_client_id}" in raw_runs_dir:
             resolved_runs_dir = raw_runs_dir.format(edge_client_id=edge_id)

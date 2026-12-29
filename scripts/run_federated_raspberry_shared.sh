@@ -20,12 +20,20 @@ if [[ -z "${VIRTUAL_ENV:-}" ]]; then
 else
     PYTHON="${VIRTUAL_ENV}/bin/python"
 fi
+export PATH="$(dirname "${PYTHON}"):${PATH}"
+
+for command in flower-superlink flower-supernode flwr; do
+    if ! command -v "${command}" >/dev/null 2>&1; then
+        echo "Required Flower command '${command}' is not available in ${PYTHON}'s environment." >&2
+        exit 2
+    fi
+done
 
 SCENARIO="${1:-quantity_skew}"
 METHOD="${2:-fedavg}"
 MU="${3:-0.0}"
 SEED="${4:-42}"
-EDGE_CLIENT_ID="${EDGE_CLIENT_ID:-client_2}"
+EDGE_CLIENT_ID="${EDGE_CLIENT_ID:-${CLIENT_ID:-client_2}}"
 SUPERLINK_HOST="${SUPERLINK_HOST:?Set SUPERLINK_HOST to this machine private LAN IPv4 address (e.g. 192.168.1.X).}"
 FLEET_PORT="${FLOWER_FLEET_PORT:-8000}"
 MAX_ROUNDS="${MAX_ROUNDS:-200}"
@@ -97,12 +105,16 @@ trap cleanup EXIT
 echo "Starting Flower SuperLink on ${SUPERLINK_HOST}:${FLEET_PORT}..."
 flower-superlink \
     --insecure \
-    --fleet-api-address "0.0.0.0:${FLEET_PORT}" \
-    --serverapp-io-address "127.0.0.1:9091" \
-    --exec-api-address "127.0.0.1:9092" \
+    --disable-runtime-dependency-installation \
+    --host "0.0.0.0" \
+    --port "${FLEET_PORT}" \
     > "${LOG_FILE}.superlink" 2>&1 &
 PIDS+=($!)
 sleep 2
+if ! kill -0 "${PIDS[0]}" 2>/dev/null; then
+    echo "Flower SuperLink failed to start; inspect ${LOG_FILE}.superlink" >&2
+    exit 1
+fi
 
 LOCAL_CLIENTS=(client_1 client_2 client_3 client_4 client_5 client_6)
 PORT=9101
@@ -114,7 +126,8 @@ for client_id in "${LOCAL_CLIENTS[@]}"; do
     echo "Starting local SuperNode for ${client_id} on port ${PORT}..."
     flower-supernode --insecure \
         --superlink "127.0.0.1:${FLEET_PORT}" \
-        --clientappio-api-address "127.0.0.1:${PORT}" \
+        --host "127.0.0.1" \
+        --port "${PORT}" \
         --node-config "client-id='${client_id}' project-root='${ROOT}'" \
         > "${LOG_FILE}.${client_id}" 2>&1 &
     PIDS+=($!)
@@ -122,9 +135,15 @@ for client_id in "${LOCAL_CLIENTS[@]}"; do
 done
 
 sleep 3
+for pid in "${PIDS[@]}"; do
+    if ! kill -0 "${pid}" 2>/dev/null; then
+        echo "A Flower process failed to start; inspect ${LOG_FILE}.*" >&2
+        exit 1
+    fi
+done
 echo "SuperLink is listening on ${SUPERLINK_HOST}:${FLEET_PORT}."
 echo "5 simulated clients running on host. Connect the Raspberry Pi with:"
-echo "  ./run_raspberry_flower_client.sh ${SUPERLINK_HOST} ~/fl_bundle/${EDGE_CLIENT_ID}"
+echo "  CLIENT_ID=${EDGE_CLIENT_ID} ./run_raspberry_flower_client.sh ${SUPERLINK_HOST} ~/fl_bundle/${EDGE_CLIENT_ID}"
 echo ""
 
 run_config_parts=(
@@ -144,4 +163,8 @@ run_config_parts=(
 printf -v run_config '%s ' "${run_config_parts[@]}"
 flwr run . local-deployment --stream --run-config "${run_config}" 2>&1 | tee "${LOG_FILE}"
 
+if [[ ! -f "${RUN_DIR}/summary.json" ]]; then
+    echo "Flower exited without a completed run summary. Inspect ${LOG_FILE} and ${LOG_FILE}.*." >&2
+    exit 1
+fi
 echo "Run finished: ${RUN_DIR}"
