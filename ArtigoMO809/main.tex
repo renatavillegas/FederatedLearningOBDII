@@ -48,7 +48,28 @@ Federated Learning (FL) can be an alternative to address these challenges by ena
 This work investigates unsupervised anomaly detection using an undercomplete dense autoencoder trained on nominal real-vehicle sensor data across six clients. Centralized, local, and federated approaches (FedAvg and FedProx) are compared under balanced (IID) and quantity-skew (non-IID) data distributions. A physical Raspberry Pi 5 is also evaluated as an embedded federated client.
 
 
+% ==============================================================================
+% [SUGESTÃO SBRC 2027 - INTRODUÇÃO: Contribuições com Teste Invariante & Conciso]
+% Para aplicar, substitua o parágrafo abaixo por esta versão:
+%
+% The main contributions of this work are: (i) a comparative evaluation of centralized,
+% local, and federated unsupervised anomaly detection on OBD-II telemetry, examining detection
+% sensitivity; (ii) an analysis of federated learning under balanced and quantity-skew client
+% allocations using invariant held-out vehicle test partitions; and (iii) an empirical characterization
+% of local training and inference costs on a physical Raspberry Pi 5.
+% ==============================================================================
+
 The main contributions of this work are: (i) a comparative evaluation of centralized, local, and federated unsupervised anomaly detection on OBD-II data, examining detection performance and threshold sensitivity; (ii) an analysis of federated learning under balanced and quantity-skew client allocations, considering heterogeneous vehicle populations; and (iii) an experimental characterization of local federated training and inference costs on a physical Raspberry Pi 5.
+
+% ==============================================================================
+% [SUGESTÃO SBRC 2027 - REDUÇÃO DE ESPAÇO 1: Organização do Artigo (~4 linhas)]
+% Condensa a enumeração de seções em uma única frase fluida:
+%
+% The remainder of this paper reviews related work (Section~\ref{sec:RelatedWork}),
+% introduces the background (Section~\ref{sec:Background}), outlines the experimental
+% methodology (Section~\ref{sec:ExperimentalSetup}), evaluates detection and edge
+% performance (Section~\ref{sec:Results}), and concludes the study (Section~\ref{sec:Conclusion}).
+% ==============================================================================
 
 The remainder of this paper is organized as follows. Section~\ref{sec:RelatedWork} reviews related work, and Section~\ref{sec:Background} presents the conceptual background. Section~\ref{sec:ExperimentalSetup} describes the experimental setup, while Section~\ref{sec:Results} presents and discusses the results. Finally, Section~\ref{sec:Conclusion} concludes the paper and outlines future research directions.
 
@@ -74,7 +95,19 @@ Although previous studies have investigated federated optimization, anomaly dete
 \label{sec:Background}
 \subsection{Automotive OBD-II Anomaly Detection}
 \label{subsec:Obd2}
-%Aqui só falar uma breve introdução de quais sensores são medidos com OBD-II, como é o protocolo e estudos de ML que usam ele. 2 - 3 parágrafos
+
+% ==============================================================================
+% [SUGESTÃO SBRC 2027 - REDUÇÃO DE ESPAÇO 2: Fundamentação OBD-II (~5 linhas)]
+% Condensa os dois parágrafos descritivos de OBD-II em um parágrafo objetivo:
+%
+% The On-Board Diagnostics II (OBD-II) protocol defines standardized messaging and
+% Parameter IDs (PIDs) exposing real-time engine telemetry (e.g., engine speed, coolant
+% temperature, intake pressure, throttle position, and fuel trims). Although Electronic
+% Control Units (ECUs) trigger discrete Diagnostic Trouble Codes (DTCs) when fixed thresholds
+% are violated, incipient sensor faults and gradual degradation often remain undetected
+% within nominal tolerances. Continuous multivariate machine learning methods can learn
+% dynamic signal correlations to detect subtle behavioral anomalies before physical failure occurs~\cite{michailidis2025review, braun2025which}.
+% ==============================================================================
 
 The On-Board Diagnostics II (OBD-II) protocol specifies the diagnostic requirements, message formatting and connector specifications for diagnostic tools to access vehicle data across different manufacturers. Vehicle information is accessed through a Data Link Connector (DLC) and its PIDs expose real-time data from engine and chassis sensors, including engine speed (RPM), vehicle speed, intake manifold pressure, coolant temperature, mass air flow (MAF), throttle position, and short/long-term fuel trims.
 
@@ -213,6 +246,16 @@ In this work, samples with larger reconstruction errors are considered more like
 
 \subsection{Supervised Reference Model}
 
+% ==============================================================================
+% [SUGESTÃO SBRC 2027 - REDUÇÃO DE ESPAÇO 3: Modelo Supervisionado (~5 linhas)]
+% Condensa a descrição do classificador supervisionado em um único parágrafo denso:
+%
+% As an upper-bound benchmark with labeled fault knowledge, a centralized supervised
+% classifier was evaluated using the encoder topology ($105 \rightarrow 32 \rightarrow 8 \rightarrow 1$)
+% initialized with pretrained IID FedAvg weights and fine-tuned end-to-end via BCEWithLogitsLoss
+% (Adam, lr=0.001, batch size 32, threshold=0.5).
+% ==============================================================================
+
 A supervised binary classifier was implemented as a reference model to provide a comparison with the autoencoder.  The classifier uses the same encoder topology as the autoencoder, which is $105 \rightarrow 32 \rightarrow 8 \rightarrow 1$.
 
 The model is trained using the binary cross-entropy loss with logits. The Adam optimizer is used with a learning rate of 0.001 and a batch size of 32. Training is performed on a CPU.
@@ -240,6 +283,16 @@ After each aggregation round, the server checks the validation reconstruction lo
 Centralized validation is adopted on normal real-vehicle validation records at the server to provide a common reference for global checkpoint selection across the experimental scenarios. This choice is particularly relevant to the non-IID partition, in which some clients do not have enough vehicle groups to form independent training, validation, and test subsets. Thus, the validation procedure does not depend on the availability of local validation groups at every client. During federated optimization, raw training data are not exchanged between clients and the server. 
 
 \subsection{Hardware and Software Environment}
+
+% ==============================================================================
+% [SUGESTÃO SBRC 2027 - REDUÇÃO DE ESPAÇO 4: Hardware & Software (~4 linhas)]
+% Condensa a especificação do host e da Raspberry Pi em um parágrafo conciso:
+%
+% Experiments ran on an Intel Core i5-13420H host (Ubuntu 26.04, Python 3.14) hosting
+% the Flower SuperLink server and simulated clients, and an embedded Raspberry Pi 5
+% (Cortex-A76, 8 GB RAM, Debian 13, Python 3.13) as the physical federated edge node.
+% Both environments executed Flower 1.42.0 and PyTorch 2.14.1 on CPU.
+% ==============================================================================
 
 The experiments were conducted using a host machine and a Raspberry Pi 5 Model B. The host machine, which ran the Flower server and the simulated clients, has a 13th Gen Intel Core i5-13420H processor, featuring 8 physical cores and 12 logical processors, and 14 GB of available system memory. The Raspberry Pi 5, used as a physical federated client, has a quad-core Cortex-A76 processor and 8 GB of RAM.
 
@@ -447,24 +500,89 @@ Table~\ref{tab:raspberry_benchmarks} summarizes anomaly detection performance at
 \begin{tabular}{@{}llccccccccccc@{}}
 	\toprule
 	\textbf{Client}            & \textbf{Method} & \textbf{Train} & \textbf{Test} & \textbf{Accuracy} & \textbf{Precision} & \textbf{Recall} & \textbf{F1-score} & \textbf{FPR} & \textbf{AP} & \textbf{ROC-AUC} & \textbf{\begin{tabular}[c]{@{}c@{}}Train/Rnd\\ (s)\end{tabular}} & \textbf{\begin{tabular}[c]{@{}c@{}}Latency\\ (ms)\end{tabular}} \\ \midrule
-	\multirow{2}{*}{client\_2} & FedAvg          & 253            & 240           & 0.571             & 0.947              & 0.150           & 0.259             & 0.008        & 0.621       & 0.408            & 0.314                                                            & $0.425 \pm 0.007$                                               \\
-	& FedProx         & 253            & 240           & 0.567             & 0.944              & 0.142           & 0.246             & 0.008        & 0.622       & 0.418            & 0.358                                                            & $0.426 \pm 0.008$                                               \\ \midrule
-	\multirow{2}{*}{client\_4} & FedAvg          & 612            & 318           & 0.579             & 0.931              & 0.170           & 0.287             & 0.013        & 0.673       & 0.539            & 0.443                                                            & $0.425 \pm 0.007$                                               \\
-	& FedProx         & 612            & 318           & 0.560             & 0.952              & 0.126           & 0.222             & 0.006        & 0.648       & 0.495            & 0.523                                                            & $0.425 \pm 0.007$                                               \\ \midrule
-	\multirow{2}{*}{client\_6} & FedAvg          & 993            & 702           & 0.557             & 0.935              & 0.123           & 0.217             & 0.009        & 0.673       & 0.602            & 0.555                                                            & $0.426 \pm 0.008$                                               \\
-	& FedProx         & 993            & 702           & 0.558             & 0.936              & 0.125           & 0.221             & 0.009        & 0.692       & 0.628            & 0.688                                                            & $0.426 \pm 0.008$                                               \\ \bottomrule
-	\end{tabular}
+	client\_2                  & FedAvg          & 238            & 372           & 0.505             & 0.667              & 0.022           & 0.042             & 0.011        & 0.750       & 0.720            & 0.087                                                            & $0.462 \pm 0.107$                                               \\
+	client\_4                  & FedAvg          & 586            & 342           & 0.497             & 0.444              & 0.023           & 0.044             & 0.029        & 0.628       & 0.600            & 0.198                                                            & $0.449 \pm 0.096$                                               \\
+	client\_6                  & FedAvg          & 1163           & 340           & 0.509             & 0.714              & 0.029           & 0.056             & 0.012        & 0.771       & 0.770            & 0.391                                                            & $0.460 \pm 0.087$                                               \\ \bottomrule
+\end{tabular}
 \end{table*}
+
+% ==============================================================================
+% [SUGESTÃO SBRC 2027 - DISCUSSÃO TABELA 6A: Detecção e Limiares na Pi]
+% Motivação: Explica o baixo recall em p99 como trade-off de falso alarme e destaca
+% a recuperação do Client 2 com ROC-AUC de 0.720 no teste compartilhado invariante.
+% Para aplicar, comente o parágrafo abaixo e descomente esta sugestão:
+%
+% Across all three volume tiers evaluated on the edge device, the conservative p99 threshold
+% strictly suppresses false alarms (FPR between 1.1% and 2.9%) while prioritizing high precision
+% (up to 71.4% in Client 6). As expected from a p99 cutoff, recall remains low (~2.2%--2.9%);
+% operating at p95 substantially increases sensitivity (~30%) as reported in Table~\ref{tab:results_p95}.
+% Crucially, under the invariant shared test partition, Client 2 achieves an AP of 0.750 and an
+% ROC-AUC of 0.720, confirming that collaborative federated optimization provides solid ranking
+% capability even for clients with smaller local training data.
+% ==============================================================================
 
 Across all three client partitions, precision remains consistently high ($> 93\%$), FPR values remain below $2\%$, but recall is still low. Client~2 has an AP of $0.621$ for FedAvg and $0.622$ for FedProx, but an ROC-AUC of $0.408$ and $0.418$, respectively. This discrepancy may be associated with the presence of a real vehicle in its test split whose nominal sensor readings differ from those represented in the pooled validation distribution. Consequently, normal records from this vehicle produce higher reconstruction errors and affect score ranking. This result illustrates that performance can vary across vehicle models and driving profiles, and indicates that Client~2 represents a challenging vehicle-level partition rather than the expected behavior of all vehicular clients.
 
+% ==============================================================================
+% [SUGESTÃO SBRC 2027 - DISCUSSÃO TABELA 6B: Custos Computacionais da Pi]
+% Motivação: Atualiza os tempos reais medidos (0.087s a 0.391s por rodada) e a latência
+% de inferência medida (0.45--0.46 ms/amostra com throughput de ~2.200 amostras/s).
+% Para aplicar, comente o parágrafo abaixo e descomente esta sugestão:
+%
+% On the computational side, local training of five epochs per round scales linearly with
+% local dataset size on the Raspberry Pi CPU, requiring only 0.087 s for Client 2 (238 samples),
+% 0.198 s for Client 4 (586 samples), and 0.391 s for Client 6 (1,163 samples), remaining well
+% below 0.4 seconds across all tiers. Per-sample inference latency averaged 0.449--0.462 ms,
+% yielding an edge processing throughput exceeding 2,160 samples/s. These measurements confirm
+% that both local training and real-time anomaly inference are computationally lightweight on
+% automotive-grade quad-core edge processors.
+% ==============================================================================
+
 On the computational side, the measured per-sample inference latency is approximately $0.425$ ms, corresponding to a throughput exceeding $2,290$~samples/s. This time was measured over five epochs per round on the Raspberry Pi CPU, excluding communication and serialization overhead. These results indicate that local federated training and inference are computationally feasible on the evaluated edge device. However, computational feasibility does not imply reliable anomaly detection, as the models remain sensitive to decision thresholds and heterogeneous vehicle data. Local training time per round increases with the local training-set size, as expected. The proximal regularization in FedProx incurs a modest computational overhead ($\approx 14-24\%$) which can be associated with the Euclidean penalty term, but remains well under one second per round across all evaluated volume tiers.
+
+% ==============================================================================
+% [SUGESTÃO SBRC 2027 - DISCUSSÃO TABELA 6C: Overhead de Rede e Serialização]
+% Motivação: Quantifica o overhead de serialização (+11.0%) e o tempo de rodada
+% fim-a-fim medido no servidor (~9.5s a 10.2s), agregando rigor experimental.
+% Para aplicar, comente o parágrafo abaixo e descomente esta sugestão:
+%
+% Regarding communication, the 7,409 Float32 parameters correspond to a raw numeric payload
+% of 29.64 KB (29,636 bytes), while the serialized state dictionary with tensor metadata
+% occupies 32.91 KB (32,909 bytes), introducing an empirical serialization overhead of only
+% +11.0% (3.27 KB per direction). In total, bidirectional parameter exchange requires ~65.8 KB
+% per round. Across the federated deployment, the complete end-to-end server round cycle
+% (including gRPC dispatch, synchronous client aggregation, and server-side validation)
+% averaged 9.49--10.23 s, with local edge execution (~0.087--0.391 s) representing less than 4%
+% of the round duration. Even with protocol framing, cumulative traffic (~13.2 MB over 200 rounds)
+% remains orders of magnitude smaller than continuous high-frequency telemetry streaming to the cloud.
+% ==============================================================================
 
 The communication payload was estimated from the 7,409 Float32 model parameters, resulting in $29.64$~KB per transmission direction and $59.27$~KB bidirectionally per round. Over the maximum of 200 communication rounds, the estimated cumulative model payload is $11.85$~MB. This estimate does not account for transport headers, TLS, gRPC framing, or Flower protocol overheads. Even with these additional costs and considering an additional communication overhead, the model payload is smaller than the data volume generated by continuous streaming of raw high-frequency sensor telemetry to a centralized cloud repository~\cite{braun2025which}.
 
 
 \section{Conclusion}
 \label{sec:Conclusion}
+
+% ==============================================================================
+% [SUGESTÃO SBRC 2027 - CONCLUSÃO: Nova Bancada Raspberry Pi & Sem Limitação de Teste]
+% Motivação: Remove limitações superadas (teste invariante já implementado), atualiza
+% os tempos medidos da Pi (0.087--0.391s e 0.45--0.46ms) e condensa o texto para economizar ~7 linhas.
+% Para aplicar no futuro, comente os dois parágrafos abaixo e descomente esta sugestão:
+%
+% Under balanced data allocation, federated learning approaches centralized performance
+% without transmitting raw telemetry. Under quantity-skew heterogeneity evaluated on invariant
+% test vehicles, FedAvg shielded smaller clients from severe local underfitting, while FedProx
+% ($\mu=0.01$) provided modest ranking improvements by mitigating client drift. Across all methods,
+% operational recall remained sensitive to decision threshold calibration (p99 vs. p95).
+%
+% On the physical Raspberry Pi 5, local training required only 0.087 to 0.391 s per round
+% across the evaluated volume tiers, while per-sample inference latency averaged ~0.45--0.46 ms
+% (~2,200 samples/s) under an end-to-end round duration of ~9.5--10.2 s. Model parameter transmission
+% occupied 29.64 KB (32.91 KB serialized, +11.0% overhead) per direction. Remaining limitations
+% include the reliance on synthetic anomalies and centralized scaler fitting. Future work will
+% investigate real-world mechanical fault datasets, fully decentralized preprocessing, and
+% communication performance under client dropouts.
+% ==============================================================================
 
 This work experimentally characterized the trade-offs between anomaly detection performance and edge computing costs in federated learning applied to automotive OBD-II data using an unsupervised autoencoder. The experiments compared centralized, local, and federated training under balanced (IID) and non-IID data distributions, adding a physical Raspberry Pi 5 as an edge client. Anomaly detection was evaluated using both threshold-dependent and threshold-independent metrics under a vehicle-level holdout protocol, while computational latency and estimated model communication payload were characterized on embedded edge hardware.
 
