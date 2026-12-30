@@ -32,8 +32,7 @@
 \maketitle
 
 \begin{abstract}
-This work studies the use of federated learning for anomaly detection in automotive OBD-II sensor data. It uses an autoencoder to train the normal data. The model performance is compared between a client local training, a centralized training, and FedAvg under balanced data distribution (IID), while FedAvg and FedProx are evaluated under a non-IID scenario. The experimental environment has six clients, in which five are simulated nodes and one is a physical edge node running on a Raspberry Pi 5. The anomaly detection capability, computational and communication costs on the embedded device are compared to demonstrate how different local data volumes affect training time and performance. A centralized supervised classifier is also included as a reference. The results show that the federated learning has a comparable performance to the centralized model in most of the cases, and FedProx shows a modest improvement over FedAvg in the non-IID scenario. The results on the Raspberry Pi demonstrate the execution of local federated training on a physical edge device and characterize its computational demands. This can provide 
- guidelines on the \textit{trade-offs} between anomaly detection, operational threshold sensitivity, and real-time execution feasibility in automotive edge computing.
+This work studies the use of federated learning for anomaly detection in automotive OBD-II sensor data. It uses an autoencoder to train the normal data and model performance is compared between a client local training, a centralized training, and FedAvg under balanced data distribution (IID), while FedAvg and FedProx are evaluated under a non-IID scenario. The experimental environment has six clients, in which five are simulated nodes and one is a physical edge node running on a Raspberry Pi 5. The anomaly detection capability, computational and communication costs on the embedded device are compared to demonstrate how different local data volumes affect training time and performance. A centralized supervised classifier is also included as a reference. The results show that the federated learning has a comparable performance to the centralized model in most of the cases, and FedProx shows a modest improvement over FedAvg in the non-IID scenario. The results on the Raspberry Pi demonstrate the execution of local federated training on a physical edge device and characterize its computational demands. This highlights the trade-offs between anomaly detection, operational threshold sensitivity, and real-time execution feasibility in automotive edge computing.
 \end{abstract}
      
 
@@ -43,35 +42,15 @@ This work studies the use of federated learning for anomaly detection in automot
 The increasing availability of automotive sensor data creates opportunities for vehicle anomaly detection through On-Board Diagnostics II (OBD-II) systems. However, centralized learning approaches require data from different vehicles to be collected in a common location, raising concerns regarding data privacy, communication overhead, and scalability. Furthermore, vehicle driving profiles and sensor baselines vary significantly across models, the amount of data to be transferred to a central device is impracticable, and physical fault observations are scarce and costly to label.  
 
 
-Federated Learning (FL) can be an alternative to address these challenges by enabling decentralized model training without transferring raw data across devices. Although FL is commonly used on mobile systems, its application to unsupervised vehicular anomaly detection still has some open points, "including comparisons with centralized and local training, evaluations under heterogeneous client data volumes, and assessments of training performance on physical edge devices. 
+Federated Learning (FL) can be an alternative to address these challenges by enabling decentralized model training without transferring raw data across devices. Although FL is commonly used on mobile systems, its application to unsupervised vehicular anomaly detection still has some open points, including comparisons with centralized and local training, evaluations under heterogeneous client data volumes, and assessments of training performance on physical edge devices. 
 
 This work investigates unsupervised anomaly detection using an undercomplete dense autoencoder trained on nominal real-vehicle sensor data across six clients. Centralized, local, and federated approaches (FedAvg and FedProx) are compared under balanced (IID) and quantity-skew (non-IID) data distributions. A physical Raspberry Pi 5 is also evaluated as an embedded federated client.
 
 
-% ==============================================================================
-% [SUGESTÃO SBRC 2027 - INTRODUÇÃO: Contribuições com Teste Invariante & Conciso]
-% Para aplicar, substitua o parágrafo abaixo por esta versão:
-%
-% The main contributions of this work are: (i) a comparative evaluation of centralized,
-% local, and federated unsupervised anomaly detection on OBD-II telemetry, examining detection
-% sensitivity; (ii) an analysis of federated learning under balanced and quantity-skew client
-% allocations using invariant held-out vehicle test partitions; and (iii) an empirical characterization
-% of local training and inference costs on a physical Raspberry Pi 5.
-% ==============================================================================
+The main contributions of this work are: (i) a comparative evaluation of centralized, local, and federated unsupervised anomaly detection on OBD-II data, examining detection performance and threshold sensitivity; (ii) an analysis of federated learning under balanced and quantity-skew client allocations; and (iii) an experimental characterization of local federated training and inference costs on a physical Raspberry Pi 5.
 
-The main contributions of this work are: (i) a comparative evaluation of centralized, local, and federated unsupervised anomaly detection on OBD-II data, examining detection performance and threshold sensitivity; (ii) an analysis of federated learning under balanced and quantity-skew client allocations, considering heterogeneous vehicle populations; and (iii) an experimental characterization of local federated training and inference costs on a physical Raspberry Pi 5.
 
-% ==============================================================================
-% [SUGESTÃO SBRC 2027 - REDUÇÃO DE ESPAÇO 1: Organização do Artigo (~4 linhas)]
-% Condensa a enumeração de seções em uma única frase fluida:
-%
-% The remainder of this paper reviews related work (Section~\ref{sec:RelatedWork}),
-% introduces the background (Section~\ref{sec:Background}), outlines the experimental
-% methodology (Section~\ref{sec:ExperimentalSetup}), evaluates detection and edge
-% performance (Section~\ref{sec:Results}), and concludes the study (Section~\ref{sec:Conclusion}).
-% ==============================================================================
-
-The remainder of this paper is organized as follows. Section~\ref{sec:RelatedWork} reviews related work, and Section~\ref{sec:Background} presents the conceptual background. Section~\ref{sec:ExperimentalSetup} describes the experimental setup, while Section~\ref{sec:Results} presents and discusses the results. Finally, Section~\ref{sec:Conclusion} concludes the paper and outlines future research directions.
+The remainder of this paper is organized as follows. Section~\ref{sec:RelatedWork} reviews the related work, Section~\ref{sec:Background} introduces the background,  Section~\ref{sec:ExperimentalSetup} describes the experimental setup, while Section~\ref{sec:Results} presents and discusses the results. Finally, Section~\ref{sec:Conclusion} concludes the paper and outlines future research directions.
 
 
 
@@ -96,22 +75,10 @@ Although previous studies have investigated federated optimization, anomaly dete
 \subsection{Automotive OBD-II Anomaly Detection}
 \label{subsec:Obd2}
 
-% ==============================================================================
-% [SUGESTÃO SBRC 2027 - REDUÇÃO DE ESPAÇO 2: Fundamentação OBD-II (~5 linhas)]
-% Condensa os dois parágrafos descritivos de OBD-II em um parágrafo objetivo:
-%
-% The On-Board Diagnostics II (OBD-II) protocol defines standardized messaging and
-% Parameter IDs (PIDs) exposing real-time engine telemetry (e.g., engine speed, coolant
-% temperature, intake pressure, throttle position, and fuel trims). Although Electronic
-% Control Units (ECUs) trigger discrete Diagnostic Trouble Codes (DTCs) when fixed thresholds
-% are violated, incipient sensor faults and gradual degradation often remain undetected
-% within nominal tolerances. Continuous multivariate machine learning methods can learn
-% dynamic signal correlations to detect subtle behavioral anomalies before physical failure occurs~\cite{michailidis2025review, braun2025which}.
-% ==============================================================================
 
-The On-Board Diagnostics II (OBD-II) protocol specifies the diagnostic requirements, message formatting and connector specifications for diagnostic tools to access vehicle data across different manufacturers. Vehicle information is accessed through a Data Link Connector (DLC) and its PIDs expose real-time data from engine and chassis sensors, including engine speed (RPM), vehicle speed, intake manifold pressure, coolant temperature, mass air flow (MAF), throttle position, and short/long-term fuel trims.
-
-Predefined threshold rules on Electronic Control Units (ECUs) can trigger Diagnostic Trouble Codes (DTCs) when a sensor reading falls outside the operational tolerance. However, these alerts are often triggered only after physical degradation has already occurred and do not provide continuous health monitoring. Machine learning can capture correlations among sensor signals to support predictive maintenance and early anomaly detection \cite{michailidis2025review, braun2025which}.
+The On-Board Diagnostics II (OBD-II) protocol specifies the diagnostic requirements, message formatting and connector specifications for diagnostic tools to access vehicle data (e.g., engine speed, coolant
+ temperature, intake pressure, throttle position, and fuel trims) across different manufacturers. Vehicle information is accessed through a Data Link Connector (DLC) and its PIDs expose real-time data from engine and chassis sensors. Although Electronic
+ Control Units (ECUs) can trigger Diagnostic Trouble Codes (DTCs) when fixed thresholds are violated, incipient sensor faults and gradual degradation often remain undetected. Machine learning can capture correlations among sensor signals to support predictive maintenance and early anomaly detection \cite{michailidis2025review, braun2025which}.
 
 \subsection{Unsupervised Learning and Autoencoders}
 \label{subsec:Autoencoder}
@@ -181,32 +148,18 @@ This section describes the dataset, preprocessing, client partitioning, model ar
 \subsection{Dataset and Preprocessing}
 \label{subsec:dataset_preprocessing}
 
-The dataset used in this work is available on Kaggle \cite{qasimghumman_obdii_dataset}. It contains statistical features extracted from OBD-II sensor measurements collected from real and synthetic vehicles. It includes records from 39 real-vehicle sources as well as two synthetic data pools. Each sample represents a time window of vehicle operation, characterized by statistical descriptors of the monitored sensor signals. 
+The dataset used in this work is available on Kaggle \cite{qasimghumman_obdii_dataset}. It contains statistical features extracted from OBD-II sensor measurements collected from real and synthetic vehicles. It includes records from 39 real vehicle as well as two synthetic data pools. Each sample represents a time window of vehicle operation, characterized by statistical descriptors of the monitored sensor signals. 
 
-The dataset includes source and anomaly labels, as well as metadata such as failure type, severity, and time-to-failure. These fields were excluded, retaining only 105 sensor-derived features: the mean, standard deviation, maximum, minimum, and rate of change (RoC) of each sensor signal.
+The dataset includes source and anomaly labels, as well as metadata such as failure type, severity, and time-to-failure. These fields were excluded, retaining 105 sensor features: the mean, standard deviation, maximum, minimum, and rate of change (RoC) of each sensor signal.
 
-Features were normalized offline using a z-score scaler fitted on normal real-vehicle training samples from all six clients. This centralized preprocessing step was performed before federated training, and the resulting parameters were applied across all clients and to the centralized, local, and federated models, including validation and test samples. Before training, feature values were converted to 32-bit floating-point representation (float32), and non-finite values were imputed using the corresponding feature medians calculated from the training data.
+Features were normalized offline using a z-score scaler fitted on normal real-vehicle training samples from all six clients. This centralized preprocessing step was performed before federated training, and the resulting parameters were applied across all clients and to the centralized, local, and federated models, including validation and test samples. Before training, feature values were converted to 32-bit floating-point, and non-finite values were imputed using the corresponding feature medians calculated from the training data.
 
 
-This dataset presents a strong association between the data source and the anomaly labels: real-vehicle records are normal, while the synthetic sources provide most of the anomalous examples. Therefore, the experiments evaluate anomaly detection using the available real and synthetic records, but do not establish the detection of faults observed in real vehicles.
+This dataset presents a strong association between the data source and the anomaly labels: real-vehicle records are normal, while the synthetic sources provide the anomalous examples. Therefore, the experiments evaluate anomaly detection using the available real and synthetic records, but do not establish the detection of faults observed in real vehicles.
 
 \subsection{Data Partitioning}
 
-% ==============================================================================
-% [SUGESTÃO SBRC 2027 - MUDANÇA 1: Data Partitioning & Redução de ~10 linhas]
-% To strictly isolate data-volume heterogeneity from vehicle composition effects,
-% the 39 real vehicles are first partitioned into 27 training, 6 validation, and
-% 6 held-out test vehicles. The validation and test vehicle sets are invariant
-% and shared across all experiments, with each client receiving exactly one held-out
-% test vehicle (1,848 total test samples, balanced at 50% anomalies with record-level
-% synthetic faults). The 27 training vehicles (4,042 nominal samples) are then
-% allocated across the six clients to produce either an approximately balanced
-% distribution (IID) or a quantity-skew distribution (non-IID) with target client
-% weights of [1, 1, 2, 2, 4, 4], as summarized in Table~\ref{tab:data_distribution}.
-% ==============================================================================
-The 39 real-vehicle groups are first assigned to six clients and then divided into training, validation, and test sets within each client, keeping all records from a given vehicle in a single partition. The proportions are 70\%, 15\%, and 15\%, respectively; however, the actual proportions are approximate because vehicle groups cannot be split. The synthetic records are partitioned at the record level, with normal and anomalous samples allocated separately. Both scenarios target an anomaly fraction of 50\% in each client partition.
-
-For the federated learning experiments, two data partitioning scenarios were considered: IID and quantity-skew (non-IID). In this work, IID refers to an approximately balanced allocation in terms of training sample volume and class proportions across clients. In the quantity-skew (non-IID) scenario, target client weights of [1, 1, 2, 2, 4, 4] produce heterogeneous local training-set sizes. Table~\ref{tab:data_distribution} summarizes the resulting distributions. The global train/validation/test vehicle counts were 27/6/6 for IID and 24/7/8 for non-IID.
+The 39 real-vehicle groups are first partitioned into 27 training, 6 validation, and assigned to six clients and 6 test vehicles. The validation and test vehicle sets are invariant and shared across all experiments. Each client receives one test vehicle and approximately 50$\%$ anomalies. The 27 training vehicles (4,042 nominal samples) are then allocated across the six clients to produce either an approximately balanced distribution (IID) or a quantity-skew distribution (non-IID) with target client weights of [1, 1, 2, 2, 4, 4], as summarized in Table~\ref{tab:data_distribution}. Data from the same vehicle is not divided between clients. 
 
 
 \begin{table*}[h!]
@@ -228,9 +181,6 @@ For the federated learning experiments, two data partitioning scenarios were con
 \end{table*}
 
 Only samples belonging to the real vehicles were used for training and validation data; all synthetic records, including those labeled as normal, were excluded from autoencoder training and validation. In contrast, the supervised classifier used all labeled training records, including normal real-vehicle and synthetic samples, and was validated and tested on the corresponding complete labeled sets.
-
-
-Since the vehicle groups assigned to each partition differ between scenarios, performance differences reflect both client data-volume allocation and vehicle composition. Therefore, the comparison should not be interpreted as isolating the effect of sample quantity alone.
 
 
 \subsection{Autoencoder Architecture}
@@ -300,7 +250,7 @@ Both platforms used CPU-based model training. The host machine ran Ubuntu 26.04.
 
 \subsection{Experimental Scenarios}
 	
-Table~\ref{tab:experimental_scenarios} summarizes the experimental configurations. The first two configurations use six simulated clients and compare centralized, local, and federated training under IID and non-IID conditions, respectively.  The remaining configurations replace one simulated client with a Raspberry Pi 5, while keeping the other five clients and their data partitions unchanged. Different logical clients are assigned to the Raspberry Pi across experimental configurations to investigate the different local training-set sizes on the Raspberry Pi. In this work, all six clients need to complete their local updates before model aggregation. FedAvg and FedProx ($\mu=0.01$) are considered in the non-IID configuration. For FedProx, μ = 0.1 was selected from {0.001, 0.01, 0.1, 1.0} based on the lowest reconstruction loss on normal validation data in a preliminary experiment using seed 42.
+Table~\ref{tab:experimental_scenarios} summarizes the experimental configurations. The first two configurations use six simulated clients and compare centralized, local, and federated training under IID and non-IID conditions, respectively.  The remaining configurations replace one simulated client with a Raspberry Pi 5, while keeping the other five clients and their data partitions unchanged. Different logical clients are assigned to the Raspberry Pi across experimental configurations to investigate the different local training-set sizes on the Raspberry Pi. In this work, all six clients need to complete their local updates before model aggregation. FedAvg and FedProx ($\mu=0.01$) are considered in the non-IID configuration. For FedProx, $\mu=0.01$ was selected from {0.001, 0.01, 0.1, 1.0} based on the lowest reconstruction loss on normal validation data in a preliminary experiment using seed 42.
 
 
 \begin{table}[h!]
