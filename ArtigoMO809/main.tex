@@ -33,6 +33,20 @@
 
 \begin{abstract}
 This work studies the use of federated learning for anomaly detection in automotive OBD-II sensor data. It uses an autoencoder to train the normal data and model performance is compared between a client local training, a centralized training, and FedAvg under balanced data distribution (IID), while FedAvg and FedProx are evaluated under a non-IID scenario. The experimental environment has six clients, in which five are simulated nodes and one is a physical edge node running on a Raspberry Pi 5. The anomaly detection capability, computational and communication costs on the embedded device are compared to demonstrate how different local data volumes affect training time and performance. A centralized supervised classifier is also included as a reference. The results show that the federated learning has a comparable performance to the centralized model in most of the cases, and FedProx shows a modest improvement over FedAvg in the non-IID scenario. The results on the Raspberry Pi demonstrate the execution of local federated training on a physical edge device and characterize its computational demands. This highlights the trade-offs between anomaly detection, operational threshold sensitivity, and real-time execution feasibility in automotive edge computing.
+% ==============================================================================
+% [SUGESTÃO SBRC 2027 - RESUMO: RESULTADOS IID E MÉTRICAS DE RANKING]
+% Motivação: "Comparable performance in most cases" oculta que FedAvg supera o Centralized
+% nas métricas operacionais p99/p95 do IID, mas não no ROC-AUC. Evita sugerir dominância geral.
+% Para aplicar, substitua a frase de resultados no resumo por:
+%
+% On the shared IID test partition, FedAvg achieves higher accuracy, precision, recall, and
+% F1-score than centralized training at the evaluated p99 and p95 operating points, with a
+% similar false-positive rate. Its Average Precision is close to the centralized result, but
+% its ROC-AUC is lower. Under quantity-skew, FedProx provides modest improvements in AP and
+% ROC-AUC over FedAvg. Raspberry Pi measurements demonstrate the feasibility of local
+% federated training and inference, while detection performance remains client- and
+% threshold-dependent.
+% ==============================================================================
 \end{abstract}
      
 
@@ -159,13 +173,13 @@ This dataset presents a strong association between the data source and the anoma
 
 \subsection{Data Partitioning}
 
-The 39 real-vehicle groups are first partitioned into 27 training, 6 validation, and assigned to six clients and 6 test vehicles. The validation and test vehicle sets are invariant and shared across all experiments. Each client receives one test vehicle and approximately 50$\%$ anomalies. The 27 training vehicles (4,042 nominal samples) are then allocated across the six clients to produce either an approximately balanced distribution (IID) or a quantity-skew distribution (non-IID) with target client weights of [1, 1, 2, 2, 4, 4], as summarized in Table~\ref{tab:data_distribution}. Data from the same vehicle is not divided between clients. 
+The 39 real-vehicle groups are first partitioned into 27 training, 6 validation, and 6 test vehicles. The validation and test vehicle sets are invariant and shared across all experiments, so the performance difference refers to the sample-quantity heterogeneity. Each client receives one test vehicle and approximately 50$\%$ anomalies. The 27 training vehicles (4,042 nominal samples) are then allocated across the six clients to produce either an approximately balanced distribution (IID) or a quantity-skew distribution (non-IID) with target client weights of [1, 1, 2, 2, 4, 4], as summarized in Table~\ref{tab:data_distribution}. Data from the same vehicle is not divided between clients. 
 
 
 \begin{table*}[h!]
 	\centering
 	\tiny
-	\caption{Client data partitioning across the IID and non-IID scenarios with shared test and validation vehicle holdout.}
+	\caption{Client data partitioning across the IID and non-IID scenarios.}
 	\label{tab:data_distribution}
 \begin{tabular}{@{}l|ccc|cccc@{}}
 	\toprule
@@ -196,22 +210,10 @@ In this work, samples with larger reconstruction errors are considered more like
 
 \subsection{Supervised Reference Model}
 
-% ==============================================================================
-% [SUGESTÃO SBRC 2027 - REDUÇÃO DE ESPAÇO 3: Modelo Supervisionado (~5 linhas)]
-% Condensa a descrição do classificador supervisionado em um único parágrafo denso:
-%
-% As an upper-bound benchmark with labeled fault knowledge, a centralized supervised
-% classifier was evaluated using the encoder topology ($105 \rightarrow 32 \rightarrow 8 \rightarrow 1$)
-% initialized with pretrained IID FedAvg weights and fine-tuned end-to-end via BCEWithLogitsLoss
-% (Adam, lr=0.001, batch size 32, threshold=0.5).
-% ==============================================================================
-
-A supervised binary classifier was implemented as a reference model to provide a comparison with the autoencoder.  The classifier uses the same encoder topology as the autoencoder, which is $105 \rightarrow 32 \rightarrow 8 \rightarrow 1$.
-
-The model is trained using the binary cross-entropy loss with logits. The Adam optimizer is used with a learning rate of 0.001 and a batch size of 32. Training is performed on a CPU.
+A supervised binary classifier was implemented as a reference model to provide a comparison with the autoencoder.  The classifier uses the same encoder topology as the autoencoder, which is $105 \rightarrow 32 \rightarrow 8 \rightarrow 1$. The model is trained using the binary cross-entropy loss with logits. The Adam optimizer is used with a learning rate of 0.001 and a batch size of 32. Training is performed on a CPU.
 The supervised classifier is evaluated under the IID partitioning scenario and serves as a reference for assessing detection performance when labeled anomalies are available during training.
 
-The classifier's encoder is initialized with pretrained pretrained IID FedAvg global model corresponding to each experimental seed. and they are fine-tuned during supervised training. At inference time, a sigmoid function is applied to get the output. Samples with predicted probabilities greater than or equal to 0.5 are classified as anomalous, while the remaining samples are classified as normal.
+The classifier's encoder is initialized with pretrained IID FedAvg global model corresponding to each experimental seed. and they are fine-tuned during supervised training. At inference time, a sigmoid function is applied to get the output. Samples with predicted probabilities greater than or equal to 0.5 are classified as anomalous, while the remaining samples are classified as normal.
 
 
 \subsection{Federated Learning Architecture}
@@ -228,29 +230,20 @@ The federated learning architecture was implemented using the Flower framework~\
 
 All six logical clients participate in every communication round, each training the global model on its local normal samples from real vehicles. The server sends the global parameters and training configuration to all clients, which return updated parameters and summary metrics, including training loss, sample count, and training time. Model updates are aggregated using sample-size-weighted averaging in both FedAvg and FedProx. The shared scaler is applied across clients, while raw training records remain local.
 
-After each aggregation round, the server checks the validation reconstruction loss and saves the weights whenever a lower validation loss is obtained. Training stops when the validation loss does not improve for 10 consecutive communication rounds or when the maximum of 200 rounds is reached. The best saved global checkpoint is subsequently evaluated offline using the test partition of each client.
+After each aggregation round, the server checks the validation reconstruction loss and training stops when it does not improve for 10 consecutive communication rounds or when the maximum of 200 rounds is reached. The best saved global checkpoint is evaluated offline using the test partition of each client.
 
 Centralized validation is adopted on normal real-vehicle validation records at the server to provide a common reference for global checkpoint selection across the experimental scenarios. This choice is particularly relevant to the non-IID partition, in which some clients do not have enough vehicle groups to form independent training, validation, and test subsets. Thus, the validation procedure does not depend on the availability of local validation groups at every client. During federated optimization, raw training data are not exchanged between clients and the server. 
 
 \subsection{Hardware and Software Environment}
 
-% ==============================================================================
-% [SUGESTÃO SBRC 2027 - REDUÇÃO DE ESPAÇO 4: Hardware & Software (~4 linhas)]
-% Condensa a especificação do host e da Raspberry Pi em um parágrafo conciso:
-%
-% Experiments ran on an Intel Core i5-13420H host (Ubuntu 26.04, Python 3.14) hosting
-% the Flower SuperLink server and simulated clients, and an embedded Raspberry Pi 5
-% (Cortex-A76, 8 GB RAM, Debian 13, Python 3.13) as the physical federated edge node.
-% Both environments executed Flower 1.42.0 and PyTorch 2.14.1 on CPU.
-% ==============================================================================
 
-The experiments were conducted using a host machine and a Raspberry Pi 5 Model B. The host machine, which ran the Flower server and the simulated clients, has a 13th Gen Intel Core i5-13420H processor, featuring 8 physical cores and 12 logical processors, and 14 GB of available system memory. The Raspberry Pi 5, used as a physical federated client, has a quad-core Cortex-A76 processor and 8 GB of RAM.
+The experiments were conducted using a host machine and a Raspberry Pi 5 Model B. The host machine, which ran the Flower server and the simulated clients, has a 13th Gen Intel Core i5-13420H processor, with 8 physical cores and 12 logical processors, and 14 GB of available system memory. The Raspberry Pi 5, used as a physical federated client, has a quad-core Cortex-A76 processor and 8 GB of RAM.
 
 Both platforms used CPU-based model training. The host machine ran Ubuntu 26.04.1 LTS, while the Raspberry Pi ran Debian GNU/Linux 13 (Trixie). Python 3.14.4 was used on the host and Python 3.13.5 on the Raspberry Pi. Both environments used Flower 1.42.0 and PyTorch 2.14.1. 
 
 \subsection{Experimental Scenarios}
 	
-Table~\ref{tab:experimental_scenarios} summarizes the experimental configurations. The first two configurations use six simulated clients and compare centralized, local, and federated training under IID and non-IID conditions, respectively.  The remaining configurations replace one simulated client with a Raspberry Pi 5, while keeping the other five clients and their data partitions unchanged. Different logical clients are assigned to the Raspberry Pi across experimental configurations to investigate the different local training-set sizes on the Raspberry Pi. In this work, all six clients need to complete their local updates before model aggregation. FedAvg and FedProx ($\mu=0.01$) are considered in the non-IID configuration. For FedProx, $\mu=0.01$ was selected from {0.001, 0.01, 0.1, 1.0} based on the lowest reconstruction loss on normal validation data in a preliminary experiment using seed 42.
+Table~\ref{tab:experimental_scenarios} summarizes the experimental configurations. The first two configurations use six simulated clients and compare centralized, local, and federated training under IID and non-IID conditions, respectively.  The remaining configurations replace one simulated client with a Raspberry Pi 5, while keeping the other five clients and their data partitions unchanged. Different logical clients are assigned to the Raspberry Pi across experimental configurations to investigate the different local training-set sizes on the Raspberry Pi. In this work, all six clients need to complete their local updates before model aggregation. FedAvg and FedProx ($\mu=0.01$) are considered in the non-IID configuration. For FedProx, $\mu=0.01$ was selected empirically based on the lowest reconstruction loss on normal validation data.
 
 
 \begin{table}[h!]
@@ -271,11 +264,25 @@ Table~\ref{tab:experimental_scenarios} summarizes the experimental configuration
 \subsection{Evaluation Metrics}
 
 \label{subsec:evaluation_metrics}
-The anomaly score was computed using the top-5% feature-wise squared reconstruction errors, as defined in Equation /ref{eq:ReconstructedError}. A sample was classified as anomalous when its reconstruction error exceeded a predefined threshold ($\tau$). To calibrate this threshold without using labeled anomalous samples, the 95th and 99th percentiles of the reconstruction errors obtained from normal real-vehicle validation samples were considered. These thresholds are referred to as the p95 and p99, respectively.
+The anomaly score was computed using the top-5\% feature-wise squared reconstruction errors, as defined in Equation /ref{eq:ReconstructedError}. A sample was classified as anomalous when its reconstruction error exceeded a predefined threshold ($\tau$). To calibrate this threshold without using labeled anomalous samples, the 95th and 99th percentiles of the reconstruction errors obtained from normal real-vehicle validation samples were considered. These thresholds are referred to as the p95 and p99, respectively.
 
-The predicted class was compared with the ground-truth label, considering anomalous samples as the positive class. Anomaly detection was evaluated using Accuracy, Precision ($TP / (TP+FP)$), Recall ($TP / (TP+FN)$), F1-score ($2 \cdot \frac{\text{Precision} \cdot \text{Recall}}{\text{Precision} + \text{Recall}}$), and False Positive Rate ($\text{FPR} = FP / (FP+TN)$), where $TP$, $TN$, $FP$, and $FN$ represent true positives, true negatives, false positives, and false negatives, respectively. These metrics were calculated for both the p95 and p99 calibrated operating thresholds.
+The anomalous samples were considered as the positive class. Anomaly detection was evaluated using Accuracy, Precision ($TP / (TP+FP)$), Recall ($TP / (TP+FN)$), F1-score ($2 \cdot \frac{\text{Precision} \cdot \text{Recall}}{\text{Precision} + \text{Recall}}$), and False Positive Rate ($\text{FPR} = FP / (FP+TN)$), where $TP$, $TN$, $FP$, and $FN$ represent true positives, true negatives, false positives, and false negatives, respectively. These metrics were calculated for both the p95 and p99 operating thresholds.
 
 Average Precision (AP) and the area under the Receiver Operating Characteristic curve (ROC-AUC) were also measured to evaluate ranking performance. AP computes the weighted mean of precisions across recall thresholds, while ROC-AUC quantifies the trade-off between the true positive rate and the false positive rate. For the Raspberry Pi experiments, computational performance was characterized using local training computation time per round, per-sample inference latency, throughput (inference samples processed per second), and estimated model communication payload. Inference latency was measured using 128 samples per communication round, with batch size 1 and 10 warm-up iterations. The latency corresponds to the mean of the per-round medians across 200 rounds. Measurements include model execution and anomaly-score computation, excluding input normalization.
+% ==============================================================================
+% [SUGESTÃO SBRC 2027 - METODOLOGIA RASPBERRY: NÚMERO DE RODADAS]
+% Motivação: Os três runs Raspberry shared usados na Tabela 6 têm 151 rodadas observadas
+% (early stopping), não 200; as estatísticas de latência da tabela são calculadas sobre
+% essas 151 linhas de edge_inference_metrics.csv. Esclareça se 200 é apenas o limite máximo.
+% Para aplicar, substitua a última frase sobre latência por:
+%
+% Inference latency was measured using 128 samples per communication round, with batch
+% size 1 and 10 warm-up iterations. For the reported shared Raspberry runs, the latency
+% statistics are the mean and standard deviation of the per-round medians over the
+% 151 observed rounds; 200 was the configured maximum, and early stopping ended these
+% runs before that limit. Measurements include model execution and anomaly-score
+% computation, excluding input normalization.
+% ==============================================================================
 
 
 \section{Results}
@@ -283,8 +290,21 @@ Average Precision (AP) and the area under the Receiver Operating Characteristic 
 
 \subsection{Six simulated clients}
 
-Table~\ref{tab:results_p99} presents the anomaly detection performance obtained using the p99 decision threshold. All metrics are reported as percentages (mean $\pm$ standard deviation across seeds 7, 21, and 42). The metrics are computed as the average across the six clients.
-
+Table~\ref{tab:results_p99} presents the anomaly detection performance for the six-client experiments using the p99 decision threshold. All metrics are reported as percentages (mean $\pm$ standard deviation across seeds 7, 21, and 42), averaged across the six clients. As training and validatiion are the same on IID and non-IID scenarios, the centralized baseline is the same for both experiments. 
+% ==============================================================================
+% [SUGESTÃO SBRC 2027 - P99: DISCUSSÃO COMPACTA]
+% Motivação: Corrige a explicação das partições e substitui os três parágrafos p99 por
+% um só, preservando as diferenças relevantes por métrica (redução estimada: ~4 linhas).
+% Para aplicar, substitua a frase acima da tabela e os três parágrafos após ela por:
+%
+% The pooled train, validation, and test sets are fixed across client allocations, so the
+% centralized baseline is shared by IID and quantity-skew. At p99, IID FedAvg exceeds
+% Centralized in accuracy, precision, recall, and F1 (50.92/74.15/2.85/5.44\% vs.
+% 50.62/68.92/2.26/4.35\%), with similar FPR (1.00\% vs. 1.03\%); its recall is twice
+% Local's. Under quantity-skew, FedProx improves precision, recall, and F1 over FedAvg,
+% while Local has the lowest FPR. Vehicle composition also varies, so its effect cannot
+% be separated from quantity heterogeneity here.
+% ==============================================================================
 \begin{table*}[h!]
 	\centering
 	\tiny
@@ -294,11 +314,10 @@ Table~\ref{tab:results_p99} presents the anomaly detection performance obtained 
 		\toprule
 		\textbf{Scenario} & \textbf{Method} & \textbf{Accuracy (\%)} & \textbf{Precision (\%)} & \textbf{Recall (\%)} & \textbf{F1-score (\%)} & \textbf{FPR (\%)} \\
 		\midrule
-		IID & Centralized & $50.62 \pm 0.14$ & $68.92 \pm 2.57$ & $2.26 \pm 0.30$ & $4.35 \pm 0.57$ & $1.03 \pm 0.06$ \\
+		IID/Quantity-skew & Centralized & $50.62 \pm 0.14$ & $68.92 \pm 2.57$ & $2.26 \pm 0.30$ & $4.35 \pm 0.57$ & $1.03 \pm 0.06$ \\
 		IID & FedAvg & $50.92 \pm 0.05$ & $74.15 \pm 1.73$ & $2.85 \pm 0.15$ & $5.44 \pm 0.28$ & $1.00 \pm 0.11$ \\
 		IID & Local & $50.24 \pm 0.05$ & $57.49 \pm 2.75$ & $1.42 \pm 0.05$ & $2.75 \pm 0.11$ & $0.94 \pm 0.05$ \\
 		\midrule
-		Quantity-skew & Centralized & $50.62 \pm 0.14$ & $68.92 \pm 2.57$ & $2.26 \pm 0.30$ & $4.35 \pm 0.57$ & $1.03 \pm 0.06$ \\
 		Quantity-skew & FedAvg & $50.70 \pm 0.28$ & $68.29 \pm 2.89$ & $2.62 \pm 0.68$ & $5.01 \pm 1.25$ & $1.23 \pm 0.15$ \\
 		Quantity-skew & FedProx ($\mu=0.01$) & $50.89 \pm 0.37$ & $72.59 \pm 2.85$ & $2.81 \pm 0.93$ & $5.36 \pm 1.69$ & $1.04 \pm 0.20$ \\
 		Quantity-skew & Local & $50.27 \pm 0.12$ & $46.28 \pm 1.12$ & $1.38 \pm 0.20$ & $2.66 \pm 0.38$ & $0.84 \pm 0.06$ \\
@@ -306,13 +325,13 @@ Table~\ref{tab:results_p99} presents the anomaly detection performance obtained 
 	\end{tabular}
 \end{table*}
 
- Under the IID scenario, the centralized model achieves the highest precision  and recall, alongside the lowest false-positive rate. FedAvg performs similarly.
+ Under the IID scenario, the centralized model achieves the highest precision, recall, and the lowest false-positive rate. FedAvg performs similarly.
 
 The recall is low in all unsupervised methods because the p99 threshold calibration requires high reconstruction errors for a sample to be classified as anomalous. Although this results in a low FPR, many anomalous samples remain undetected. Nevertheless, FedAvg achieves nearly three times the recall of local training, indicating that federated aggregation improves anomaly detection compared with isolated clients.
 
 Under quantity-skew conditions, FedAvg has lower precision and a higher FPR than in the IID scenario. However, these differences cannot be attributed only to data-volume heterogeneity, since vehicle composition also differs between scenarios. Compared with FedAvg, FedProx ($\mu=0.01$) improves precision and F1-score while slightly reducing the FPR at the p99 threshold. Local training performs worst, highlighting the benefit of collaborative federated updates under data heterogeneity. 
 
-The performance was also evaluated using the p95 threshold. Table~\ref{tab:results_p95} shows the threshold-dependent metrics for the centralized, local, federated methods under IID and non-IID data distribution, and compares the results with those of the supervised model.
+The performance was also evaluated using the p95 threshold. Table~\ref{tab:results_p95} shows the threshold-dependent metrics under IID and quantity-skew and compares the results with those of the supervised model. As with the p99 results, the centralized baseline applies to both scenarios and is listed only once.
 
 \begin{table*}[h!]
 	\centering
@@ -322,18 +341,36 @@ The performance was also evaluated using the p95 threshold. Table~\ref{tab:resul
 \begin{tabular}{@{}llccccc@{}}
 	\toprule
 	\textbf{Scenario} & \textbf{Method}                                                            & \textbf{Accuracy (\%)} & \textbf{Precision (\%)} & \textbf{Recall (\%)} & \textbf{F1-score (\%)} & \textbf{FPR (\%)} \\ \midrule
-	IID               & \begin{tabular}[c]{@{}l@{}}Supervised MLP\\ (threshold = 0.5)\end{tabular} & $95.88 \pm 1.02$       & $94.29 \pm 0.51$        & $97.67 \pm 1.62$     & $95.95 \pm 1.03$       & $5.91 \pm 0.47$   \\ \midrule
-	IID               & Centralized                                                                & $62.92 \pm 0.27$       & $88.91 \pm 0.28$        & $29.65 \pm 0.54$     & $44.43 \pm 0.62$       & $3.80 \pm 0.09$   \\
+	IID               & \begin{tabular}[c]{@{}l@{}}Supervised MLP\\ (threshold = 0.5)\end{tabular} & $94.48 \pm 0.72$       & $90.80 \pm 1.62$        & $99.03 \pm 0.75$     & $94.73 \pm 0.62$       & $10.06 \pm 2.00$   \\ \midrule
+	Both              & Centralized                                                                & $62.92 \pm 0.27$       & $88.91 \pm 0.28$        & $29.65 \pm 0.54$     & $44.43 \pm 0.62$       & $3.80 \pm 0.09$   \\
 	IID               & FedAvg                                                                     & $63.53 \pm 0.55$       & $89.41 \pm 0.50$        & $30.90 \pm 1.05$     & $45.86 \pm 1.19$       & $3.84 \pm 0.21$   \\
 	IID               & Local                                                                      & $61.91 \pm 0.51$       & $87.62 \pm 0.85$        & $27.39 \pm 1.10$     & $41.15 \pm 1.48$       & $3.57 \pm 0.10$   \\ \midrule
-	Quantity-skew     & Centralized                                                                & $62.92 \pm 0.27$       & $88.91 \pm 0.28$        & $29.65 \pm 0.54$     & $44.43 \pm 0.62$       & $3.80 \pm 0.09$   \\
-	Quantity-skew     & FedAvg                                                                     & $63.22 \pm 0.72$       & $87.99 \pm 0.60$        & $30.70 \pm 1.56$     & $45.47 \pm 1.72$       & $4.29 \pm 0.22$   \\
-	Quantity-skew     & FedProx ($\mu=0.01$)                                                       & $63.15 \pm 0.38$       & $88.66 \pm 0.45$        & $30.39 \pm 0.82$     & $45.21 \pm 0.94$       & $4.01 \pm 0.13$   \\
-	Quantity-skew     & Local                                                                      & $59.27 \pm 0.52$       & $82.34 \pm 1.10$        & $23.54 \pm 0.62$     & $35.41 \pm 0.89$       & $4.68 \pm 0.43$   \\ \bottomrule
+	Quantity-skew     & FedAvg                                                                     & $63.22 \pm 0.72$       & $87.99 \pm 0.60$        & $30.70 \pm 1.56$     & $45.47 \pm 1.72$       & $4.26 \pm 0.26$   \\
+	Quantity-skew     & FedProx ($\mu=0.01$)                                                       & $63.20 \pm 0.43$       & $88.66 \pm 0.45$        & $30.39 \pm 0.82$     & $45.21 \pm 0.94$       & $3.99 \pm 0.09$   \\
+	Quantity-skew     & Local                                                                      & $59.72 \pm 0.31$       & $82.34 \pm 1.10$        & $23.54 \pm 0.62$     & $35.41 \pm 0.89$       & $4.10 \pm 0.15$   \\ \bottomrule
 \end{tabular}
 \end{table*}
 
-On the p95 experiments, recall increases across all autoencoder-based methods, because more anomalous samples exceed the decision threshold. This comes at the cost of a higher false-positive rate. Under IID scenario, FedAvg remains close to centralized training and outperformed local training. Under non-IID scenario, false positives increase for decentralized models. Centralized training achieves lower FPR and a higher F1-score.
+% ==============================================================================
+% [SBRC 2027 - MLP REAVALIADO NO TESTE SHARED]
+% A linha MLP da tabela p95 foi atualizada com os summary.json das seeds 7, 21 e 42,
+% gerados usando configs/data_sensors_client_holdout_shared.yaml. A tabela AP/ROC-AUC
+% abaixo também usa a reavaliação shared reportada pelo usuário (AP=0.9701 +/- 0.0059;
+% ROC-AUC=0.9758 +/- 0.0052). Assim, MLP e autoencoders usam o mesmo teste shared;
+% p95 reporta métricas dependentes do limiar e AP/ROC-AUC avaliam ranking.
+% ==============================================================================
+
+On the p95 experiments, recall increases across all autoencoder-based methods, because more anomalous samples exceed the decision threshold. This comes at the cost of a higher false-positive rate. Under the IID scenario, FedAvg remains close to centralized training and outperforms local training. Under quantity-skew, false positives increase for the decentralized models. Centralized training achieves lower FPR and a higher F1-score.
+
+% ==============================================================================
+% [SUGESTÃO SBRC 2027 - P95: INTERPRETAÇÃO CONCISA]
+% Motivação: Corrige a comparação de F1 e reduz a discussão (estimativa: ~1 linha a menos).
+% Para aplicar, substitua o parágrafo acima por:
+%
+% At p95, recall rises alongside FPR. Under IID, FedAvg exceeds Centralized in accuracy,
+% precision, recall, and F1, with a similar FPR. Under quantity-skew, FedAvg has the
+% highest recall and F1, while Centralized has the highest precision and lowest FPR.
+% ==============================================================================
 
 
 The supervised MLP reference model achieves the best results, as expected, since it has access to the synthetic anomaly labels during training. This comparison indicates that the sensor features contain discriminative information that can be exploited through supervised learning, whereas the autoencoders must identify anomalies based only on deviations from learned normal patterns.
@@ -387,7 +424,7 @@ Average Precision (AP) and ROC-AUC were also calculated. Table~\ref{tab:results_
 \begin{tabular}{|l|l|c|c|}
 	\toprule
 	\textbf{Scenario} & \textbf{Method}     & \textbf{Average Precision (AP)} & \textbf{ROC-AUC}  \\ \midrule
-	IID               & Supervised MLP       & $0.986 \pm 0.001$               & $0.988 \pm 0.002$ \\ \midrule
+	IID               & Supervised MLP       & $0.9701 \pm 0.0059$             & $0.9758 \pm 0.0052$ \\ \midrule
 	IID               & Centralized          & $0.714 \pm 0.008$               & $0.684 \pm 0.014$ \\ \midrule
 	IID               & FedAvg               & $0.712 \pm 0.006$               & $0.658 \pm 0.004$ \\ \midrule
 	IID               & Local                & $0.706 \pm 0.003$               & $0.666 \pm 0.006$ \\ \midrule
@@ -397,6 +434,19 @@ Average Precision (AP) and ROC-AUC were also calculated. Table~\ref{tab:results_
 	Quantity-skew     & Local                & $0.656 \pm 0.005$               & $0.592 \pm 0.008$ \\ \bottomrule
 \end{tabular}
 \end{table}
+
+% ==============================================================================
+% [SUGESTÃO SBRC 2027 - AP/ROC-AUC E CURVAS: VERSÃO COMPACTA]
+% Motivação: Evita afirmar que FedAvg supera Local em ROC-AUC IID e reduz três parágrafos
+% a dois (estimativa: ~3 linhas a menos). Os escores MLP reportados agora usam o teste shared.
+% Para aplicar, substitua os dois parágrafos de análise e o parágrafo das curvas por:
+%
+% On the shared IID test set, FedAvg's AP is close to Centralized (0.712 vs. 0.714), but
+% its ROC-AUC is below Centralized and Local (0.658 vs. 0.684 and 0.666). Under
+% quantity-skew, Centralized leads both ranking metrics; FedProx modestly exceeds FedAvg
+% in mean AP/ROC-AUC (0.698/0.640 vs. 0.695/0.635), but has higher across-seed SD.
+% Thus, the curves show metric- and scenario-dependent results, not uniform FL gains.
+% ==============================================================================
 
 In the IID configuration, FedAvg achieves ranking performance closely matching the centralized baseline and outperforms the local models. As expected, all unsupervised models remain below the supervised MLP. 
 
@@ -433,10 +483,40 @@ The anomaly detection performance was examined at the client level to investigat
 	\label{fig:per_client_performance}
 \end{figure*}
 
+% ==============================================================================
+% [SUGESTÃO SBRC 2027 - FIGURA POR CLIENTE: AMOSTRAS E CAUTELA CAUSAL]
+% Motivação: No protocolo shared quantity-skew, Client 2 tem 238 amostras normais reais de
+% treino (não 253). A composição dos veículos também muda entre clientes; os resultados
+% sustentam heterogeneidade entre métricas, mas não isolam causalmente o efeito de transfer.
+% Para aplicar, comente o parágrafo abaixo e descomente esta sugestão:
+%
+% Figure~\ref{fig:per_client_performance} shows client-level variation under quantity-skew.
+% Client 2 contributes 238 normal-real training samples in this shared partition. Its local
+% model has lower ranking performance than the federated models on the displayed metrics,
+% while operating-point behavior varies by client. Because each client partition also differs
+% in vehicle composition, these results illustrate the combined effects of data volume and
+% client heterogeneity; they do not isolate a causal transfer-learning effect.
+% ==============================================================================
+
  Figure~\ref{fig:per_client_performance} shows the advantage of federated learning data-constrained partitions. In Client 2, which holds 253 training samples and includes a vehicle with different sensor data, the isolated local training underfits. In contrast, both FedAvg and FedProx performance were not fully impacted because the other clients could transfer the learning.
 
 \subsection{Raspberry Pi Edge Experiment}
 \label{subsec:RaspberryEdge}
+
+% ==============================================================================
+% [SUGESTÃO SBRC 2027 - RASPBERRY PI: DESCRIÇÃO DA PARTIÇÃO]
+% Motivação: Os três runs Raspberry shared usados na Tabela 6 registram 238, 586 e 1,163
+% amostras de treino para Clients 2, 4 e 6. Os números 253, 612 e 993 pertencem a outro
+% conjunto de execuções e não correspondem à tabela nem aos logs shared analisados aqui.
+% Para aplicar, comente o parágrafo abaixo e descomente esta sugestão:
+%
+% The Raspberry Pi 5 node was evaluated under the quantity-skew allocation for three
+% representative shared-split clients: Client~2 (238 normal-real training samples),
+% Client~4 (586), and Client~6 (1,163). The held-out test cohorts contain 372, 342, and
+% 340 samples, respectively. Because the client partitions also differ in vehicle
+% composition, these measurements characterize the selected configurations rather than
+% isolating the effect of training-set size alone.
+% ==============================================================================
 
 The Raspberry Pi 5 node was evaluated under the non-IID distribution for three representative client splits: Client~2 (253 training samples), Client~4 (612 samples), and Client~6 (993 samples). Since the selected partitions also differ in vehicle composition, the experiments characterize the detection efficacy and computational cost under different local data configurations rather than isolating the effect of sample count alone.
 
@@ -457,35 +537,25 @@ Table~\ref{tab:raspberry_benchmarks} summarizes anomaly detection performance at
 \end{table*}
 
 % ==============================================================================
-% [SUGESTÃO SBRC 2027 - DISCUSSÃO TABELA 6A: Detecção e Limiares na Pi]
-% Motivação: Explica o baixo recall em p99 como trade-off de falso alarme e destaca
-% a recuperação do Client 2 com ROC-AUC de 0.720 no teste compartilhado invariante.
-% Para aplicar, comente o parágrafo abaixo e descomente esta sugestão:
+% [SUGESTÃO SBRC 2027 - RASPBERRY PI: RESULTADOS DE DETECÇÃO DA TABELA 6]
+% Motivação: Corrige os resultados e reduz o parágrafo atual (estimativa: ~3 linhas).
+% Para aplicar, substitua o parágrafo abaixo por:
 %
-% Across all three volume tiers evaluated on the edge device, the conservative p99 threshold
-% strictly suppresses false alarms (FPR between 1.1% and 2.9%) while prioritizing high precision
-% (up to 71.4% in Client 6). As expected from a p99 cutoff, recall remains low (~2.2%--2.9%);
-% operating at p95 substantially increases sensitivity (~30%) as reported in Table~\ref{tab:results_p95}.
-% Crucially, under the invariant shared test partition, Client 2 achieves an AP of 0.750 and an
-% ROC-AUC of 0.720, confirming that collaborative federated optimization provides solid ranking
-% capability even for clients with smaller local training data.
+% In the shared Pi runs, p99 recall is 2.2\%--2.9\% and precision 44.4\%--71.4\%.
+% AP/ROC-AUC range from 0.628/0.600 (Client 4) to 0.771/0.770 (Client 6), showing
+% client-dependent ranking and threshold performance.
 % ==============================================================================
 
 Across all three client partitions, precision remains consistently high ($> 93\%$), FPR values remain below $2\%$, but recall is still low. Client~2 has an AP of $0.621$ for FedAvg and $0.622$ for FedProx, but an ROC-AUC of $0.408$ and $0.418$, respectively. This discrepancy may be associated with the presence of a real vehicle in its test split whose nominal sensor readings differ from those represented in the pooled validation distribution. Consequently, normal records from this vehicle produce higher reconstruction errors and affect score ranking. This result illustrates that performance can vary across vehicle models and driving profiles, and indicates that Client~2 represents a challenging vehicle-level partition rather than the expected behavior of all vehicular clients.
 
 % ==============================================================================
-% [SUGESTÃO SBRC 2027 - DISCUSSÃO TABELA 6B: Custos Computacionais da Pi]
-% Motivação: Atualiza os tempos reais medidos (0.087s a 0.391s por rodada) e a latência
-% de inferência medida (0.45--0.46 ms/amostra com throughput de ~2.200 amostras/s).
-% Para aplicar, comente o parágrafo abaixo e descomente esta sugestão:
+% [SUGESTÃO SBRC 2027 - PI: CUSTO COMPUTACIONAL COMPACTO]
+% Motivação: Atualiza as medições shared e reduz a discussão (estimativa: ~4 linhas).
+% Para aplicar, substitua o parágrafo abaixo por:
 %
-% On the computational side, local training of five epochs per round scales linearly with
-% local dataset size on the Raspberry Pi CPU, requiring only 0.087 s for Client 2 (238 samples),
-% 0.198 s for Client 4 (586 samples), and 0.391 s for Client 6 (1,163 samples), remaining well
-% below 0.4 seconds across all tiers. Per-sample inference latency averaged 0.449--0.462 ms,
-% yielding an edge processing throughput exceeding 2,160 samples/s. These measurements confirm
-% that both local training and real-time anomaly inference are computationally lightweight on
-% automotive-grade quad-core edge processors.
+% In the shared Pi runs, local FedAvg fitting took 0.087--0.391 s per round; median
+% inference latency was 0.449--0.462 ms (about 2,167--2,228 records/s). Full rounds
+% took 9.5--10.2 s, so local fitting was only part of the communication cycle.
 % ==============================================================================
 
 On the computational side, the measured per-sample inference latency is approximately $0.425$ ms, corresponding to a throughput exceeding $2,290$~samples/s. This time was measured over five epochs per round on the Raspberry Pi CPU, excluding communication and serialization overhead. These results indicate that local federated training and inference are computationally feasible on the evaluated edge device. However, computational feasibility does not imply reliable anomaly detection, as the models remain sensitive to decision thresholds and heterogeneous vehicle data. Local training time per round increases with the local training-set size, as expected. The proximal regularization in FedProx incurs a modest computational overhead ($\approx 14-24\%$) which can be associated with the Euclidean penalty term, but remains well under one second per round across all evaluated volume tiers.
@@ -508,33 +578,40 @@ On the computational side, the measured per-sample inference latency is approxim
 % ==============================================================================
 
 The communication payload was estimated from the 7,409 Float32 model parameters, resulting in $29.64$~KB per transmission direction and $59.27$~KB bidirectionally per round. Over the maximum of 200 communication rounds, the estimated cumulative model payload is $11.85$~MB. This estimate does not account for transport headers, TLS, gRPC framing, or Flower protocol overheads. Even with these additional costs and considering an additional communication overhead, the model payload is smaller than the data volume generated by continuous streaming of raw high-frequency sensor telemetry to a centralized cloud repository~\cite{braun2025which}.
+% ==============================================================================
+% [SUGESTÃO SBRC 2027 - COMUNICAÇÃO: ESCOPO POR CLIENTE E AGREGADO]
+% Motivação: 29.64 KB em cada direção (59.27 KB bidirecional) é o payload de um cliente,
+% como a Pi; não é o tráfego total de seis participantes. Os summaries shared registram
+% 177,816 bytes por direção por rodada no servidor (6 x 29,636 bytes), isto é, cerca de
+% 355.6 KB bidirecionais por rodada para o sistema. Explicite o escopo da estimativa.
+% Para aplicar, ajuste o parágrafo acima para:
+%
+% For the Raspberry Pi client, the 7,409 Float32 parameters correspond to 29.64 KB per
+% direction and 59.27 KB bidirectionally per round, excluding protocol and transport
+% overheads. At the six-client system level, the shared-run logs record 177,816 bytes
+% transferred in each direction per round (about 355.6 KB bidirectionally). Thus, the
+% 11.85 MB estimate over 200 rounds applies to one client; the corresponding six-client
+% aggregate is approximately 71.1 MB under the same raw-payload assumptions. These
+% estimates exclude transport headers, TLS, gRPC framing, and Flower protocol overheads.
+% ==============================================================================
 
 
 \section{Conclusion}
 \label{sec:Conclusion}
 
-% ==============================================================================
-% [SUGESTÃO SBRC 2027 - CONCLUSÃO: Nova Bancada Raspberry Pi & Sem Limitação de Teste]
-% Motivação: Remove limitações superadas (teste invariante já implementado), atualiza
-% os tempos medidos da Pi (0.087--0.391s e 0.45--0.46ms) e condensa o texto para economizar ~7 linhas.
-% Para aplicar no futuro, comente os dois parágrafos abaixo e descomente esta sugestão:
-%
-% Under balanced data allocation, federated learning approaches centralized performance
-% without transmitting raw telemetry. Under quantity-skew heterogeneity evaluated on invariant
-% test vehicles, FedAvg shielded smaller clients from severe local underfitting, while FedProx
-% ($\mu=0.01$) provided modest ranking improvements by mitigating client drift. Across all methods,
-% operational recall remained sensitive to decision threshold calibration (p99 vs. p95).
-%
-% On the physical Raspberry Pi 5, local training required only 0.087 to 0.391 s per round
-% across the evaluated volume tiers, while per-sample inference latency averaged ~0.45--0.46 ms
-% (~2,200 samples/s) under an end-to-end round duration of ~9.5--10.2 s. Model parameter transmission
-% occupied 29.64 KB (32.91 KB serialized, +11.0% overhead) per direction. Remaining limitations
-% include the reliance on synthetic anomalies and centralized scaler fitting. Future work will
-% investigate real-world mechanical fault datasets, fully decentralized preprocessing, and
-% communication performance under client dropouts.
-% ==============================================================================
-
 This work experimentally characterized the trade-offs between anomaly detection performance and edge computing costs in federated learning applied to automotive OBD-II data using an unsupervised autoencoder. The experiments compared centralized, local, and federated training under balanced (IID) and non-IID data distributions, adding a physical Raspberry Pi 5 as an edge client. Anomaly detection was evaluated using both threshold-dependent and threshold-independent metrics under a vehicle-level holdout protocol, while computational latency and estimated model communication payload were characterized on embedded edge hardware.
+
+% ==============================================================================
+% [SUGESTÃO SBRC 2027 - CONCLUSÃO: SÍNTESE E CORTE DE TEXTO]
+% Motivação: Substitui os dois parágrafos abaixo por quatro linhas concisas; com as
+% compactações de resultados acima, a redução estimada excede 16 linhas.
+%
+% FedAvg exceeds Centralized on IID operating-point metrics, but not ROC-AUC. Under
+% quantity-skew, FedProx modestly improves mean AP/ROC-AUC over FedAvg. On the Pi, local
+% fitting takes under 0.4 s per round, while detection varies by client and threshold.
+% These three-seed results are descriptive; synthetic anomalies and shared preprocessing
+% remain limitations for future tests on real faults and decentralized preprocessing.
+% ==============================================================================
 
 Under balanced data allocation, results show that federated learning can approach centralized performance without sharing raw telemetry during federated optimization. Under quantity-skew data heterogeneity, federated methods experienced performance degradation, although differences in vehicle composition also impact this result. FedProx ($\mu=0.01$) achieved modest improvements over FedAvg in AP and ROC-AUC. The choice of decision threshold shows an operational trade-off: while p95 had higher recall, the false positive rate was also high. Overall, the findings highlight that the computational feasibility of federated learning on edge hardware must be considered alongside detection performance, threshold sensitivity, and heterogeneous vehicle data distributions.
 
