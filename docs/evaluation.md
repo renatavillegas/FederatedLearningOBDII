@@ -30,6 +30,11 @@ does not guarantee the same false-positive rate for every held-out client or
 vehicle. Changing p99 to p95 changes evaluation only and does not require
 retraining.
 
+For the supervised MLP reference, the same p95/p99 calibration rule is applied
+to sigmoid probabilities on normal-real validation records. The conventional
+probability threshold of 0.5 is retained as a separate reference point; it is
+not the MLP value reported in the p95 table.
+
 The labeled synthetic anomalies in validation are not used to calibrate these
 normal-only thresholds. The training/validation selection does use source and
 label metadata to identify normal real records, so the procedure is not entirely

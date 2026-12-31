@@ -22,6 +22,7 @@ sys.path.insert(0, str(ROOT))
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from matplotlib.colors import PowerNorm
 import numpy as np
 import pandas as pd
 import torch
@@ -45,6 +46,7 @@ OUT_FIGURES.mkdir(parents=True, exist_ok=True)
 SEEDS = (7, 21, 42)
 RECALL_GRID = np.linspace(0.0, 1.0, 501)
 FPR_GRID = np.linspace(0.0, 1.0, 501)
+UMAP_ERROR_COLOR_MAX = 43.0
 
 
 # =========================================================================
@@ -213,7 +215,7 @@ def generate_roc_pr_figure():
             alpha=0.12,
         )
 
-        pr_label = f"{label}: PR-AUC {m_ap:.3f} ± {s_ap:.3f}"
+        pr_label = f"{label}: AP {m_ap:.3f} ± {s_ap:.3f}"
         pr_ax.plot(RECALL_GRID, mean_pr, label=pr_label, color=color, linestyle=ls, linewidth=1.8)
         pr_ax.fill_between(
             RECALL_GRID,
@@ -256,12 +258,12 @@ def generate_roc_pr_figure():
 
 def generate_per_client_figures():
     print("\n--- Generating Figure 6: Per-client performance (Shared Split) ---")
-    metrics_p99 = ROOT / "results/metrics/sensors_only_client_holdout_shared/client_test/quantity_skew/summary.csv"
+    metrics_p95 = ROOT / "results/metrics/sensors_only_client_holdout_shared/client_test/p95/quantity_skew/summary.csv"
     fig_dir = ROOT / "results/figures/sensors_only_client_holdout_shared/quantity_skew"
     fig_dir.mkdir(parents=True, exist_ok=True)
 
     pr_path, op_path = pch_results.plot_client_performance(
-        metrics_p99, fig_dir, "quantity_skew", include_method="fedprox_mu_0.01_normal_only"
+        metrics_p95, fig_dir, "quantity_skew", include_method="fedprox_mu_0.01_normal_only"
     )
     
     # Copy to ArtigoMO809/figures/
@@ -315,6 +317,11 @@ def _plot_umap_panel(data_config_path: str, run_subdir: str, prefix: str):
         embedding[:, 1],
         c=errors,
         cmap="inferno",
+        norm=PowerNorm(
+            gamma=0.5,
+            vmin=0.0,
+            vmax=UMAP_ERROR_COLOR_MAX,
+        ),
         s=13,
         alpha=0.9,
         edgecolors="none",
@@ -322,7 +329,7 @@ def _plot_umap_panel(data_config_path: str, run_subdir: str, prefix: str):
     )
     ax.axis("off")
     cbar = fig.colorbar(sc, ax=ax, fraction=0.046, pad=0.04)
-    cbar.set_label("Reconstruction Error (Top 5% MSE)", fontsize=10, fontweight="bold")
+    cbar.ax.set_title("Top-5% MSE", fontsize=10, fontweight="bold", pad=8)
     cbar.ax.axhline(thresh_p95, color="#0284c7", linestyle="--", linewidth=2.2)
     cbar.ax.text(
         1.15,
@@ -346,10 +353,53 @@ def _plot_umap_panel(data_config_path: str, run_subdir: str, prefix: str):
     mask_tn = (labels == 0) & (errors < thresh_p95)
     mask_tp = (labels == 1) & (errors >= thresh_p95)
 
-    ax.scatter(embedding[mask_tn, 0], embedding[mask_tn, 1], c="#1d4ed8", label="TN (Nominal)", s=12, alpha=0.6, edgecolors="none", rasterized=True)
-    ax.scatter(embedding[mask_fn, 0], embedding[mask_fn, 1], c="#b45309", label="FN (Undetected)", s=14, alpha=0.8, edgecolors="none", rasterized=True)
-    ax.scatter(embedding[mask_fp, 0], embedding[mask_fp, 1], c="#6b21a8", label="FP (False Alarm)", s=18, alpha=0.9, edgecolors="none", rasterized=True)
-    ax.scatter(embedding[mask_tp, 0], embedding[mask_tp, 1], c="#047857", label="TP (Detected)", s=14, alpha=0.8, edgecolors="none", rasterized=True)
+    ax.scatter(
+        embedding[mask_tn, 0],
+        embedding[mask_tn, 1],
+        c="#0072B2",
+        label="TN (Nominal)",
+        marker="o",
+        s=18,
+        alpha=0.4,
+        edgecolors="none",
+        rasterized=True,
+    )
+    ax.scatter(
+        embedding[mask_fn, 0],
+        embedding[mask_fn, 1],
+        c="#D55E00",
+        label="FN (Undetected)",
+        marker="v",
+        s=34,
+        alpha=1.0,
+        edgecolors="white",
+        linewidths=0.35,
+        rasterized=True,
+    )
+    ax.scatter(
+        embedding[mask_fp, 0],
+        embedding[mask_fp, 1],
+        c="#CC79A7",
+        label="FP (False Alarm)",
+        marker="s",
+        s=34,
+        alpha=1.0,
+        edgecolors="white",
+        linewidths=0.35,
+        rasterized=True,
+    )
+    ax.scatter(
+        embedding[mask_tp, 0],
+        embedding[mask_tp, 1],
+        c="#009E73",
+        label="TP (Detected)",
+        marker="^",
+        s=34,
+        alpha=1.0,
+        edgecolors="white",
+        linewidths=0.35,
+        rasterized=True,
+    )
 
     ax.axis("off")
     ax.legend(

@@ -131,7 +131,7 @@ def plot_precision_recall() -> Path:
             mean_pr_curve,
             color=color,
             linewidth=2.2,
-            label=f"{name}: PR-AUC {mean_ap:.3f} ± {std_ap:.3f}",
+            label=f"{name}: AP {mean_ap:.3f} ± {std_ap:.3f}",
         )
         pr_ax.fill_between(
             RECALL_GRID,

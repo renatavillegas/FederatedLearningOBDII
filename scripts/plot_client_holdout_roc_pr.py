@@ -215,7 +215,7 @@ def plot_official_curves() -> Path:
             alpha=0.12,
         )
 
-        pr_label = f"{label}: PR-AUC {m_ap:.3f} ± {s_ap:.3f}"
+        pr_label = f"{label}: AP {m_ap:.3f} ± {s_ap:.3f}"
         pr_ax.plot(RECALL_GRID, mean_pr, label=pr_label, color=color, linestyle=ls, linewidth=1.8)
         pr_ax.fill_between(
             RECALL_GRID,

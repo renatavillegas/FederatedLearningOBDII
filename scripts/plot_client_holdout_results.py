@@ -216,7 +216,7 @@ def _plot_metric_panel(
             for bar, value in zip(bars, subset["mean"]):
                 if pd.notna(value) and value == 0:
                     axis.annotate(
-                        "0",
+                        "0%",
                         (bar.get_x() + bar.get_width() / 2, 0),
                         xytext=(0, 3),
                         textcoords="offset points",
@@ -304,7 +304,7 @@ def plot_client_performance(
     roc_auc = _metric_summary(metrics, "test_roc_auc")
     fig, axes = plt.subplots(1, 2, figsize=(12, 4.8), constrained_layout=True)
     _plot_metric_panel(
-        axes[0], pr_auc, clients, "test_pr_auc", "Per-client PR-AUC", "PR-AUC", methods
+        axes[0], pr_auc, clients, "test_pr_auc", "Per-client Average Precision (AP)", "AP", methods
     )
     _plot_metric_panel(
         axes[1], roc_auc, clients, "test_roc_auc", "Per-client ROC-AUC", "ROC-AUC", methods
@@ -321,7 +321,7 @@ def plot_client_performance(
     fpr = _metric_summary(metrics, "test_false_positive_rate")
     fig, axes = plt.subplots(1, 2, figsize=(12, 4.8), constrained_layout=True)
     _plot_metric_panel(
-        axes[0], recall, clients, "test_recall", "Recall at calibrated threshold", "Recall", methods
+        axes[0], recall, clients, "test_recall", "Recall at p95 threshold", "Recall", methods
     )
     fpr_upper = float((fpr["mean"] + fpr["std"].fillna(0)).max())
     fpr_limit = max(0.10, np.ceil(fpr_upper / 0.05) * 0.05)

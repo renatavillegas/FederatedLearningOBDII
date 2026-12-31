@@ -104,12 +104,26 @@ class SupervisedTrainer:
         return result
 
     @torch.no_grad()
-    def evaluate(self, features: torch.Tensor, labels: torch.Tensor) -> dict[str, float]:
+    def predict_proba(self, features: torch.Tensor) -> np.ndarray:
+        was_training = self.model.training
+        self.model.eval()
+        probabilities = torch.sigmoid(self.model(features.to(self.config.device))).cpu().numpy()
+        self.model.train(was_training)
+        return probabilities
+
+    @torch.no_grad()
+    def evaluate(
+        self,
+        features: torch.Tensor,
+        labels: torch.Tensor,
+        threshold: float = 0.5,
+    ) -> dict[str, float]:
+        was_training = self.model.training
         self.model.eval()
         logits = self.model(features.to(self.config.device))
         proba = torch.sigmoid(logits).cpu().numpy()
         y_true = labels.numpy().astype(int)
-        y_pred = (proba >= 0.5).astype(int)
+        y_pred = (proba >= threshold).astype(int)
         tp = int(((y_pred == 1) & (y_true == 1)).sum())
         fp = int(((y_pred == 1) & (y_true == 0)).sum())
         fn = int(((y_pred == 0) & (y_true == 1)).sum())
@@ -120,7 +134,7 @@ class SupervisedTrainer:
         fpr = fp / max(fp + tn, 1)
         loss_fn = self._loss_fn(labels)
         bce = loss_fn(logits.cpu(), labels.float()).item()
-        self.model.train()
+        self.model.train(was_training)
         return {
             "bce_loss": float(bce),
             "accuracy": float((tp + tn) / max(len(y_true), 1)),
@@ -130,6 +144,7 @@ class SupervisedTrainer:
             "false_positive_rate": float(fpr),
             "n_samples": int(len(y_true)),
             "n_anomaly": int(y_true.sum()),
+            "threshold": float(threshold),
         }
 
     def optimizer_state(self) -> dict[str, Any]:
