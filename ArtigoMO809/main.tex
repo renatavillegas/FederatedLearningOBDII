@@ -143,9 +143,6 @@ where $\mu \ge 0$ is a proximal penalty parameter. The quadratic term penalizes 
 \section{Experimental Setup}
 \label{sec:ExperimentalSetup}
 
-This section describes the dataset, preprocessing, client partitioning, model architectures, federated learning system, experimental scenarios, and evaluation metrics.
-
-
 \subsection{Dataset and Preprocessing}
 \label{subsec:dataset_preprocessing}
 
@@ -200,7 +197,7 @@ In this work, samples with larger reconstruction errors are considered more like
 A supervised binary classifier was implemented as a reference model to provide a comparison with the autoencoder.  The classifier uses the same encoder topology as the autoencoder, which is $105 \rightarrow 32 \rightarrow 8 \rightarrow 1$. The model is trained using the binary cross-entropy loss with logits. The Adam optimizer is used with a learning rate of 0.001 and a batch size of 32. Training is performed on a CPU.
 The supervised classifier is evaluated under the IID partitioning scenario and serves as a reference for assessing detection performance when labeled anomalies are available during training.
 
-The classifier is trained from scratch using the labeled training partition. At inference time, a sigmoid function converts its output to an anomaly probability. For the p95 and p99 comparisons, the decision threshold is calibrated as the corresponding quantile of predicted probabilities on normal real-vehicle validation samples, then applied unchanged to the test set. The conventional threshold of 0.5 is retained only as a separate reference operating point.
+The classifier is trained using the labeled training partition. At inference time, a sigmoid function converts its output to an anomaly probability. For the p95 and p99 comparisons, the decision threshold is calibrated as the corresponding quantile of predicted probabilities on normal real-vehicle validation samples, then applied to the test set. 
 
 
 \subsection{Federated Learning Architecture}
@@ -251,7 +248,7 @@ Table~\ref{tab:experimental_scenarios} summarizes the experimental configuration
 \subsection{Evaluation Metrics}
 
 \label{subsec:evaluation_metrics}
-For unsupervised models, the anomaly score was computed using the top-5\% feature-wise squared reconstruction errors, as defined in Equation /ref{eq:ReconstructedError}; for the supervised MLP, the sigmoid probability was used as the score. The p95 and p99 thresholds are the corresponding score quantiles on normal real-vehicle validation samples, without using anomalous validation samples for threshold calibration, and are applied unchanged to test data. Thus, p95 and p99 refer to validation quantiles and do not guarantee a 5\% or 1\% false-positive rate on the test set.
+For unsupervised models, the anomaly score was computed using the top-5\% feature-wise squared reconstruction errors, as defined in Equation \ref{eq:ReconstructedError}; for the supervised MLP, the sigmoid probability was used as the score. The p95 and p99 thresholds are the corresponding score quantiles on normal real-vehicle validation samples, without using anomalous validation samples for threshold calibration, and are applied unchanged to test data. Thus, p95 and p99 refer to validation quantiles and do not guarantee a 5\% or 1\% false-positive rate on the test set.
 
 The anomalous samples were considered as the positive class. Anomaly detection was evaluated using Accuracy, Precision ($TP / (TP+FP)$), Recall ($TP / (TP+FN)$), F1-score ($2 \cdot \frac{\text{Precision} \cdot \text{Recall}}{\text{Precision} + \text{Recall}}$), and False Positive Rate ($\text{FPR} = FP / (FP+TN)$), where $TP$, $TN$, $FP$, and $FN$ represent true positives, true negatives, false positives, and false negatives, respectively. These metrics were calculated for both the p95 and p99 operating thresholds.
 
@@ -451,7 +448,7 @@ Figure~\ref{fig:global_curves} presents the ROC and Precision--Recall curves for
 \end{figure*}
 
  Figure~\ref{fig:per_client_performance} shows the anomaly detection performance at the client level. It highlights the advantage of federated learning data-constrained partitions. FedAvg has higher p95 precision and recall than Local
- on 5/6 clients, with large recall gains on low-data Clients 1–2. In the two largest clients, the Local model performed better than the clients with fewer data.  Vehicle composition also differs between clients, so it also impactis in these client-level differences.
+ on 5/6 clients, with large recall gains on low-data Clients 1–2. Client 3 does not have False Positives, so the FPR is 0. In the two largest clients, the Local model performed better than the clients with fewer data.  Vehicle composition also differs between clients, so it also impacts in these client-level differences.
 
 \begin{figure*}[h!]
 	\centering
@@ -505,35 +502,24 @@ Figure~\ref{fig:global_curves} presents the ROC and Precision--Recall curves for
 % isolating the effect of training-set size alone.
 % ==============================================================================
 
-The Raspberry Pi 5 node was evaluated under the non-IID distribution for three representative client splits: Client~2 (253 training samples), Client~4 (612 samples), and Client~6 (993 samples). Since the selected partitions also differ in vehicle composition, the experiments characterize the detection efficacy and computational cost under different local data configurations rather than isolating the effect of sample count alone.
-
-Table~\ref{tab:raspberry_benchmarks} summarizes anomaly detection performance at the conservative p99 threshold and computational metrics measured on the Raspberry Pi 5. The Fedprox evaluation considers $\mu =0.1$. The estimated bidirectional model parameter payload is $59.27$~KB per round ($29.64$~KB in each direction).
+The Raspberry Pi 5 node was evaluated under the shared quantity-skew distribution for Client~2, Client~4, and Client~6. Table~\ref{tab:raspberry_benchmarks} summarizes FedAvg anomaly detection performance at p95 and computational metrics measured on the Raspberry Pi 5. The estimated bidirectional model parameter payload is $59.27$~KB per round ($29.64$~KB in each direction).
 
 \begin{table*}[h!]
 \tiny
 	\centering
-	\caption{Anomaly detection and computational performance on the physical Raspberry Pi 5 edge client.}
+	\caption{FedAvg anomaly detection performance at p95 and computational performance on the physical Raspberry Pi 5 edge client.}
 	\label{tab:raspberry_benchmarks}
 \begin{tabular}{@{}llccccccccccc@{}}
 	\toprule
 	\textbf{Client}            & \textbf{Method} & \textbf{Train} & \textbf{Test} & \textbf{Accuracy} & \textbf{Precision} & \textbf{Recall} & \textbf{F1-score} & \textbf{FPR} & \textbf{AP} & \textbf{ROC-AUC} & \textbf{\begin{tabular}[c]{@{}c@{}}Train/Rnd\\ (s)\end{tabular}} & \textbf{\begin{tabular}[c]{@{}c@{}}Latency\\ (ms)\end{tabular}} \\ \midrule
-	client\_2                  & FedAvg          & 238            & 372           & 0.505             & 0.667              & 0.022           & 0.042             & 0.011        & 0.750       & 0.720            & 0.087                                                            & $0.462 \pm 0.107$                                               \\
-	client\_4                  & FedAvg          & 586            & 342           & 0.497             & 0.444              & 0.023           & 0.044             & 0.029        & 0.628       & 0.600            & 0.198                                                            & $0.449 \pm 0.096$                                               \\
-	client\_6                  & FedAvg          & 1163           & 340           & 0.509             & 0.714              & 0.029           & 0.056             & 0.012        & 0.771       & 0.770            & 0.391                                                            & $0.460 \pm 0.087$                                               \\ \bottomrule
+	client\_2                  & FedAvg          & 238            & 372           & 0.634             & 0.917              & 0.296           & 0.447             & 0.027        & 0.750       & 0.720            & 0.087                                                            & $0.462 \pm 0.107$                                               \\
+	client\_4                  & FedAvg          & 586            & 342           & 0.588             & 0.750              & 0.263           & 0.390             & 0.088        & 0.628       & 0.600            & 0.198                                                            & $0.449 \pm 0.096$                                               \\
+	client\_6                  & FedAvg          & 1163           & 340           & 0.647             & 0.903              & 0.329           & 0.483             & 0.035        & 0.771       & 0.770            & 0.391                                                            & $0.460 \pm 0.087$                                               \\ \bottomrule
 \end{tabular}
 \end{table*}
 
 % ==============================================================================
-% [SUGESTÃO SBRC 2027 - RASPBERRY PI: RESULTADOS DE DETECÇÃO DA TABELA 6]
-% Motivação: Corrige os resultados e reduz o parágrafo atual (estimativa: ~3 linhas).
-% Para aplicar, substitua o parágrafo abaixo por:
-%
-% In the shared Pi runs, p99 recall is 2.2\%--2.9\% and precision 44.4\%--71.4\%.
-% AP/ROC-AUC range from 0.628/0.600 (Client 4) to 0.771/0.770 (Client 6), showing
-% client-dependent ranking and threshold performance.
-% ==============================================================================
-
-Across all three client partitions, precision remains consistently high ($> 93\%$), FPR values remain below $2\%$, but recall is still low. Client~2 has an AP of $0.621$ for FedAvg and $0.622$ for FedProx, but an ROC-AUC of $0.408$ and $0.418$, respectively. This discrepancy may be associated with the presence of a real vehicle in its test split whose nominal sensor readings differ from those represented in the pooled validation distribution. Consequently, normal records from this vehicle produce higher reconstruction errors and affect score ranking. This result illustrates that performance can vary across vehicle models and driving profiles, and indicates that Client~2 represents a challenging vehicle-level partition rather than the expected behavior of all vehicular clients.
+At p95, recall ranged from 26.3\% to 32.9\% and FPR from 2.7\% to 8.8\%. Client~4 had the highest FPR and the lowest AP/ROC-AUC (0.628/0.600); AP and ROC-AUC are threshold-independent.
 
 % ==============================================================================
 % [SUGESTÃO SBRC 2027 - PI: CUSTO COMPUTACIONAL COMPACTO]
